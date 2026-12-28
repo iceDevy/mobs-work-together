@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/pincer",
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "mwt.beaten.pincer",
+      "fallback": "The Great Escape"
+    },
+    "description": {
+      "translate": "mwt.beaten.pincer.text",
+      "fallback": "Get out of a closed circle"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

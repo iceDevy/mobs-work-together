@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/basics",
+  "display": {
+    "icon": {
+      "id": "minecraft:leather_helmet"
+    },
+    "title": {
+      "translate": "mwt.play.tag_team",
+      "fallback": "Tag Team"
+    },
+    "description": {
+      "translate": "mwt.play.tag_team.text",
+      "fallback": "Whoever you hit steps back and a fresh one takes over. Finish the one you started."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

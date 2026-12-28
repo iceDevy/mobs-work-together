@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/odd",
+  "display": {
+    "icon": {
+      "id": "minecraft:cobweb"
+    },
+    "title": {
+      "translate": "mwt.play.web_trap",
+      "fallback": "Caught"
+    },
+    "description": {
+      "translate": "mwt.play.web_trap.text",
+      "fallback": "A spider bite can pin you down while the others rush in. The web is gone after three seconds."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

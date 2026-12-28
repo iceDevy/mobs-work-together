@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/witch_doctor",
+  "display": {
+    "icon": {
+      "id": "minecraft:brewing_stand"
+    },
+    "title": {
+      "translate": "mwt.beaten.witch_doctor",
+      "fallback": "Malpractice"
+    },
+    "description": {
+      "translate": "mwt.beaten.witch_doctor.text",
+      "fallback": "Defeat a patient before the potion lands"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/basics",
+  "display": {
+    "icon": {
+      "id": "minecraft:rabbit_foot"
+    },
+    "title": {
+      "translate": "mwt.play.scatter",
+      "fallback": "Fire Drill"
+    },
+    "description": {
+      "translate": "mwt.play.scatter.text",
+      "fallback": "When a creeper is lit, the others run. That is your sign to run too."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

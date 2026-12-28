@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:fermented_spider_eye"
+    },
+    "title": {
+      "translate": "mwt.group.odd",
+      "fallback": "Strange Friendships"
+    },
+    "description": {
+      "translate": "mwt.group.odd.text",
+      "fallback": "See and beat every play in this row"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

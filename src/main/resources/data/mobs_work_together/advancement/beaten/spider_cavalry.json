@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/spider_cavalry",
+  "display": {
+    "icon": {
+      "id": "minecraft:saddle"
+    },
+    "title": {
+      "translate": "mwt.beaten.spider_cavalry",
+      "fallback": "Dismounted"
+    },
+    "description": {
+      "translate": "mwt.beaten.spider_cavalry.text",
+      "fallback": "Break up a rider and its spider"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

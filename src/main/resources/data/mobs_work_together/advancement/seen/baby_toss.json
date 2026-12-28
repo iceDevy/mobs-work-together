@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/undead",
+  "display": {
+    "icon": {
+      "id": "minecraft:snowball"
+    },
+    "title": {
+      "translate": "mwt.play.baby_toss",
+      "fallback": "Zombie Toss"
+    },
+    "description": {
+      "translate": "mwt.play.baby_toss.text",
+      "fallback": "A zombie throws a friend at you, a small one if there is any. A shield sends it right back."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

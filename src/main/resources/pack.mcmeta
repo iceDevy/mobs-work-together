@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Mobs Work Together",
+    "min_format": 121,
+    "max_format": [
+      121,
+      99
+    ]
+  }
+}

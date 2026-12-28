@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/special_delivery",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "translate": "mwt.beaten.special_delivery",
+      "fallback": "Wrong Address"
+    },
+    "description": {
+      "translate": "mwt.beaten.special_delivery.text",
+      "fallback": "Stop a delivery, or defeat it within five seconds"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

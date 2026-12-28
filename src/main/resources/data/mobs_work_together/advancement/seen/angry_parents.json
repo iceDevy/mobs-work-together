@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/friends",
+  "display": {
+    "icon": {
+      "id": "minecraft:milk_bucket"
+    },
+    "title": {
+      "translate": "mwt.play.angry_parents",
+      "fallback": "Hands Off"
+    },
+    "description": {
+      "translate": "mwt.play.angry_parents.text",
+      "fallback": "Hurt a baby animal and its parents come for you."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version '1.20.2'
+}
+
+version = "${mod_version}-mc${minecraft_version}"
+group = 'com.nicvxz'
+
+dependencies {
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${loader_version}"
+}
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 25
+}
+
+jar {
+	manifest.attributes 'MixinConfigs': 'mobs_work_together.mixins.json'
+	from 'src/main/resources/assets/mobs_work_together/icon.png', { rename { 'mobs_work_together_logo.png' } }
+}

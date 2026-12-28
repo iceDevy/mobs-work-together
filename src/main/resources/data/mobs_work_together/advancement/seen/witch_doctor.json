@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/odd",
+  "display": {
+    "icon": {
+      "id": "minecraft:brewing_stand"
+    },
+    "title": {
+      "translate": "mwt.play.witch_doctor",
+      "fallback": "Witch Doctor"
+    },
+    "description": {
+      "translate": "mwt.play.witch_doctor.text",
+      "fallback": "A witch patches up whoever is hurt the most. Finish her patient first."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

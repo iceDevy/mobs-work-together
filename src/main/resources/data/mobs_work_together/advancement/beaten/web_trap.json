@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/web_trap",
+  "display": {
+    "icon": {
+      "id": "minecraft:cobweb"
+    },
+    "title": {
+      "translate": "mwt.beaten.web_trap",
+      "fallback": "Loose Ends"
+    },
+    "description": {
+      "translate": "mwt.beaten.web_trap.text",
+      "fallback": "Get out of a web trap unhurt"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

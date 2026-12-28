@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/friends",
+  "display": {
+    "icon": {
+      "id": "minecraft:wheat"
+    },
+    "title": {
+      "translate": "mwt.play.herd_run",
+      "fallback": "Stampede"
+    },
+    "description": {
+      "translate": "mwt.play.herd_run.text",
+      "fallback": "Scare one and the whole herd runs, all the same way."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

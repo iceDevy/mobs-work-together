@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/dead_ladder",
+  "display": {
+    "icon": {
+      "id": "minecraft:ladder"
+    },
+    "title": {
+      "translate": "mwt.beaten.dead_ladder",
+      "fallback": "Timber!"
+    },
+    "description": {
+      "translate": "mwt.beaten.dead_ladder.text",
+      "fallback": "Knock over a zombie ladder"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

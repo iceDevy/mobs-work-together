@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/basics",
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "mwt.play.search_party",
+      "fallback": "Search Party"
+    },
+    "description": {
+      "translate": "mwt.play.search_party.text",
+      "fallback": "Out of sight, they only know where they saw or heard you last. Slip away quietly and they give up."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

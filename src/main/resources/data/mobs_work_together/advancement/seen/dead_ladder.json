@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/undead",
+  "display": {
+    "icon": {
+      "id": "minecraft:ladder"
+    },
+    "title": {
+      "translate": "mwt.play.dead_ladder",
+      "fallback": "Dead Ladder"
+    },
+    "description": {
+      "translate": "mwt.play.dead_ladder.text",
+      "fallback": "Zombies climb on each other to reach you. Hit the one at the bottom."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

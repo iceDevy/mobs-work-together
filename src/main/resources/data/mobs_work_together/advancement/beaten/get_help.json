@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/get_help",
+  "display": {
+    "icon": {
+      "id": "minecraft:goat_horn"
+    },
+    "title": {
+      "translate": "mwt.beaten.get_help",
+      "fallback": "No Witnesses"
+    },
+    "description": {
+      "translate": "mwt.beaten.get_help.text",
+      "fallback": "Stop a runner before it finds its friends"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

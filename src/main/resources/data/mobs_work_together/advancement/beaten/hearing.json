@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/hearing",
+  "display": {
+    "icon": {
+      "id": "minecraft:sculk_sensor"
+    },
+    "title": {
+      "translate": "mwt.beaten.hearing",
+      "fallback": "Over There!"
+    },
+    "description": {
+      "translate": "mwt.beaten.hearing.text",
+      "fallback": "Send them the wrong way with a snowball, an egg or an arrow"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

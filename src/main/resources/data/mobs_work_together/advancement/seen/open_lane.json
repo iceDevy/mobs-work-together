@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/basics",
+  "display": {
+    "icon": {
+      "id": "minecraft:bow"
+    },
+    "title": {
+      "translate": "mwt.play.open_lane",
+      "fallback": "Clear Shot"
+    },
+    "description": {
+      "translate": "mwt.play.open_lane.text",
+      "fallback": "Skeletons wait until no friend is in the way. Stay close to a zombie and they hold their fire."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

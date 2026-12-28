@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/boom",
+  "display": {
+    "icon": {
+      "id": "minecraft:tnt"
+    },
+    "title": {
+      "translate": "mwt.play.breach",
+      "fallback": "Knock, Knock"
+    },
+    "description": {
+      "translate": "mwt.play.breach.text",
+      "fallback": "A hole closed with dirt is no house: a creeper opens it. A door, a bed, a chest or planks keep them away."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/undead",
+  "display": {
+    "icon": {
+      "id": "minecraft:arrow"
+    },
+    "title": {
+      "translate": "mwt.play.volley",
+      "fallback": "Volley"
+    },
+    "description": {
+      "translate": "mwt.play.volley.text",
+      "fallback": "Skeletons draw together and shoot together. Take cover or raise a shield."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/friends",
+  "display": {
+    "icon": {
+      "id": "minecraft:egg"
+    },
+    "title": {
+      "translate": "mwt.play.single_file",
+      "fallback": "Make Way"
+    },
+    "description": {
+      "translate": "mwt.play.single_file.text",
+      "fallback": "Young animals walk behind each other in a line."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

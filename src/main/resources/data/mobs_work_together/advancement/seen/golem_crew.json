@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/friends",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_ingot"
+    },
+    "title": {
+      "translate": "mwt.play.golem_crew",
+      "fallback": "Repair Crew"
+    },
+    "description": {
+      "translate": "mwt.play.golem_crew.text",
+      "fallback": "Villagers fix a cracked iron golem when nobody is attacking."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

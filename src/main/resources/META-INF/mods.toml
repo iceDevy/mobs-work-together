@@ -1,0 +1,19 @@
+modLoader="lowcodefml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="mobs_work_together"
+version="1.0.1"
+displayName="Mobs Work Together"
+authors="nicvxz"
+logoFile="mobs_work_together_logo.png"
+displayTest="IGNORE_ALL_VERSION"
+description="""Mobs hunt as a team. Zombies climb on each other, creepers get bodyguards, spiders carry creepers over your wall, and all of them can hear you. Every play can be seen, heard and beaten. Needed on the server only."""
+
+[[dependencies.mobs_work_together]]
+modId="minecraft"
+mandatory=true
+versionRange="[26.3,26.4)"
+ordering="NONE"
+side="BOTH"

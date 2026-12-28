@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/baby_toss",
+  "display": {
+    "icon": {
+      "id": "minecraft:snowball"
+    },
+    "title": {
+      "translate": "mwt.beaten.baby_toss",
+      "fallback": "Return to Sender"
+    },
+    "description": {
+      "translate": "mwt.beaten.baby_toss.text",
+      "fallback": "Block a thrown zombie, or hit it out of the air"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

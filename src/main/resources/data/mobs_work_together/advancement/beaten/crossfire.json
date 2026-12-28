@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/crossfire",
+  "display": {
+    "icon": {
+      "id": "minecraft:blaze_rod"
+    },
+    "title": {
+      "translate": "mwt.beaten.crossfire",
+      "fallback": "Cool Head"
+    },
+    "description": {
+      "translate": "mwt.beaten.crossfire.text",
+      "fallback": "Get through a crossfire unhurt, or take out one of the blazes"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

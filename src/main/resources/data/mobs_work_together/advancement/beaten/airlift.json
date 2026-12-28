@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/airlift",
+  "display": {
+    "icon": {
+      "id": "minecraft:spider_eye"
+    },
+    "title": {
+      "translate": "mwt.beaten.airlift",
+      "fallback": "Flight Cancelled"
+    },
+    "description": {
+      "translate": "mwt.beaten.airlift.text",
+      "fallback": "Make a spider drop its passenger"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

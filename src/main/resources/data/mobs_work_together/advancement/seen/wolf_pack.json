@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/friends",
+  "display": {
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "mwt.play.wolf_pack",
+      "fallback": "Good Boys"
+    },
+    "description": {
+      "translate": "mwt.play.wolf_pack.text",
+      "fallback": "Your wolves attack from all sides, and a hurt one comes back to you to rest."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/slime_merge",
+  "display": {
+    "icon": {
+      "id": "minecraft:slime_ball"
+    },
+    "title": {
+      "translate": "mwt.beaten.slime_merge",
+      "fallback": "Divide and Conquer"
+    },
+    "description": {
+      "translate": "mwt.beaten.slime_merge.text",
+      "fallback": "Break up slimes before they become one"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

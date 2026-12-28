@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/dive_bomb",
+  "display": {
+    "icon": {
+      "id": "minecraft:phantom_membrane"
+    },
+    "title": {
+      "translate": "mwt.beaten.dive_bomb",
+      "fallback": "Shot Down"
+    },
+    "description": {
+      "translate": "mwt.beaten.dive_bomb.text",
+      "fallback": "Stop an air drop before it lands"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

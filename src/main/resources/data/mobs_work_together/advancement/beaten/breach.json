@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/breach",
+  "display": {
+    "icon": {
+      "id": "minecraft:tnt"
+    },
+    "title": {
+      "translate": "mwt.beaten.breach",
+      "fallback": "Defused"
+    },
+    "description": {
+      "translate": "mwt.beaten.breach.text",
+      "fallback": "Stop the creeper before it opens your shelter"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

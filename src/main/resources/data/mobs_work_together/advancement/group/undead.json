@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:rotten_flesh"
+    },
+    "title": {
+      "translate": "mwt.group.undead",
+      "fallback": "Undead, but Organized"
+    },
+    "description": {
+      "translate": "mwt.group.undead.text",
+      "fallback": "See and beat every play in this row"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "mobs_work_together",
+  "version": "1.0.1",
+  "name": "Mobs Work Together",
+  "description": "Mobs hunt as a team. Zombies climb on each other, creepers get bodyguards, spiders carry creepers over your wall, and all of them can hear you. Every play can be seen, heard and beaten. Needed on the server only.",
+  "authors": [
+    "nicvxz"
+  ],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/mobs_work_together/icon.png",
+  "environment": "*",
+  "mixins": [
+    "mobs_work_together.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~26.3",
+    "java": ">=25"
+  }
+}

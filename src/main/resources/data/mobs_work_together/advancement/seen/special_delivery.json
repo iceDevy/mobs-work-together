@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/odd",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "translate": "mwt.play.special_delivery",
+      "fallback": "Special Delivery"
+    },
+    "description": {
+      "translate": "mwt.play.special_delivery.text",
+      "fallback": "An angry enderman drops a friend off behind you. Purple sparks show where."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

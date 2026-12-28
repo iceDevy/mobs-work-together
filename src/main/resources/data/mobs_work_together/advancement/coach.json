@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": {
+      "translate": "mwt.coach",
+      "fallback": "Head Coach"
+    },
+    "description": {
+      "translate": "mwt.coach.text",
+      "fallback": "You have seen every play there is and beaten every one that can be beaten"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

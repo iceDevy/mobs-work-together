@@ -1,0 +1,26 @@
+{
+  "required": true,
+  "package": "com.nicvxz.mobsworktogether.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "minVersion": "0.8",
+  "mixins": [
+    "AbstractSkeletonMixin",
+    "BlazeInvoker",
+    "BrainMixin",
+    "BuiltInPackSourceMixin",
+    "CommandsMixin",
+    "EndermanInvoker",
+    "FollowParentGoalMixin",
+    "LivingEntityMixin",
+    "MinecraftServerMixin",
+    "MobInvoker",
+    "MobMixin",
+    "PhantomAccessor",
+    "PlayerAdvancementsMixin",
+    "ServerLevelMixin",
+    "ServerPlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

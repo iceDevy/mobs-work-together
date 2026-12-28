@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/basics",
+  "display": {
+    "icon": {
+      "id": "minecraft:goat_horn"
+    },
+    "title": {
+      "translate": "mwt.play.get_help",
+      "fallback": "I'll Be Back"
+    },
+    "description": {
+      "translate": "mwt.play.get_help.text",
+      "fallback": "The last one runs off to fetch others. Do not let it get away."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

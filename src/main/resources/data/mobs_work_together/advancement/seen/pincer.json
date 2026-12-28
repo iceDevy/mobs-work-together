@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/basics",
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "mwt.play.pincer",
+      "fallback": "The Pincer"
+    },
+    "description": {
+      "translate": "mwt.play.pincer.text",
+      "fallback": "They come at you from all sides. Break out before the circle closes."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

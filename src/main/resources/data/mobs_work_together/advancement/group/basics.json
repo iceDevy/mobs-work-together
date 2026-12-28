@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "mwt.group.basics",
+      "fallback": "Basic Training"
+    },
+    "description": {
+      "translate": "mwt.group.basics.text",
+      "fallback": "See every move in this row, and beat the ones that can be beaten"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
