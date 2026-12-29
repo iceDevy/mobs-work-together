@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/undertow",
+  "display": {
+    "icon": {
+      "id": "minecraft:nautilus_shell"
+    },
+    "title": {
+      "translate": "mwt.beaten.undertow",
+      "fallback": "Let Go!"
+    },
+    "description": {
+      "translate": "mwt.beaten.undertow.text",
+      "fallback": "Shake off a drowned in the water"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

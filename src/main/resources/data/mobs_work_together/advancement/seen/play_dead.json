@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/undead",
+  "display": {
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "mwt.play.play_dead",
+      "fallback": "Playing Dead"
+    },
+    "description": {
+      "translate": "mwt.play.play_dead.text",
+      "fallback": "It fell over but never went up in smoke. Hit it before you walk past."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/raid",
+  "display": {
+    "icon": {
+      "id": "minecraft:crossbow"
+    },
+    "title": {
+      "translate": "mwt.play.firing_line",
+      "fallback": "Firing Line"
+    },
+    "description": {
+      "translate": "mwt.play.firing_line.text",
+      "fallback": "Pillagers line up, load together and shoot one after another. Get behind something."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

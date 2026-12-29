@@ -334,6 +334,44 @@ public final class Compat {
         //#endif
     }
 
+    public static void lowerShield(ServerPlayer player, int ticks) {
+        ItemStack shield = player.getUseItem();
+        if (shield.isEmpty()) {
+            return;
+        }
+        //#if MC >= 12111
+        player.getCooldowns().addCooldown(shield, ticks);
+        //#else
+        //$$ player.getCooldowns().addCooldown(shield.getItem(), ticks);
+        //#endif
+        player.stopUsingItem();
+    }
+
+    public static ItemStack head(ServerPlayer player) {
+        ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+        //#if MC >= 12111
+        head.set(DataComponents.PROFILE, net.minecraft.world.item.component.ResolvableProfile.createResolved(player.getGameProfile()));
+        //#elif MC >= 12101
+        //$$ head.set(DataComponents.PROFILE, new net.minecraft.world.item.component.ResolvableProfile(player.getGameProfile()));
+        //#else
+        //$$ head.getOrCreateTag().put("SkullOwner", net.minecraft.nbt.NbtUtils.writeGameProfile(new CompoundTag(), player.getGameProfile()));
+        //#endif
+        return head;
+    }
+
+    public static void load(ItemStack crossbow) {
+        //#if MC >= 260102
+        crossbow.set(DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.ofNonEmpty(List.of(new ItemStack(Items.ARROW))));
+        //#elif MC >= 12101
+        //$$ crossbow.set(DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.of(new ItemStack(Items.ARROW)));
+        //#else
+        //$$ net.minecraft.world.item.CrossbowItem.setCharged(crossbow, true);
+        //$$ ListTag arrows = new ListTag();
+        //$$ arrows.add(new ItemStack(Items.ARROW).save(new CompoundTag()));
+        //$$ crossbow.getOrCreateTag().put("ChargedProjectiles", arrows);
+        //#endif
+    }
+
     public static MobEffectInstance slowness(int ticks, int level) {
         //#if MC >= 12111
         return new MobEffectInstance(MobEffects.SLOWNESS, ticks, level);

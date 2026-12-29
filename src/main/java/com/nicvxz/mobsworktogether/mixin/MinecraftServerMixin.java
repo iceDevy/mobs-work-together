@@ -12,6 +12,7 @@ public abstract class MinecraftServerMixin {
     @Inject(method = "runServer", at = @At("HEAD"))
     private void mwt$starting(CallbackInfo ci) {
         MobsWorkTogether.serverStarting();
+        MobsWorkTogether.worldOpens((MinecraftServer) (Object) this);
     }
 
     @Inject(method = "stopServer", at = @At("HEAD"))

@@ -28,6 +28,7 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.raid.Raider;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
@@ -56,6 +57,7 @@ public final class Team {
     private int peak;
     private long flagAgainAt;
     private long rushUntil;
+    private long nextDodgeAt;
     long surroundedAt = -1000;
     FlagSquad flag;
     private boolean flagless;
@@ -174,6 +176,9 @@ public final class Team {
                 this.flag.end(null);
                 this.flag = null;
             }
+        }
+        if (t % 4 == 0 && Config.on(PlayType.DODGE) && now >= this.nextDodgeAt && Habits.knows(this.player, Habits.Style.BOW)) {
+            this.dodge();
         }
         for (Member m : this.members.values()) {
             m.tickOrder();
@@ -328,6 +333,13 @@ public final class Team {
         Path path = this.manager.findPath(m.mob, BlockPos.containing(this.targetPos()), hits ? 0 : 1);
         boolean noWay = path == null || !path.canReach();
         this.fenced = hits && noWay;
+        if (noWay && !hits) {
+            if (this.player.getY() - m.mob.getY() > 1.8 && this.isVisible()) {
+                Habits.note(this.player, Habits.Style.HEIGHT, 0.5);
+            } else if (!this.isVisible() && this.targetPos().distanceToSqr(this.player.position()) < 6 * 6) {
+                Habits.note(this.player, Habits.Style.SHELTER, 0.5);
+            }
+        }
         if (hits || !noWay) {
             this.blockedSince = -1;
         } else if (this.blockedSince < 0) {
@@ -428,6 +440,25 @@ public final class Team {
         });
     }
 
+    private void dodge() {
+        if (!this.player.isUsingItem() || !(this.player.getUseItem().getItem() instanceof BowItem) || this.player.getTicksUsingItem() < 12) {
+            return;
+        }
+        Vec3 look = this.player.getViewVector(1);
+        for (Member m : this.free(f -> f.role == Role.FRONT && obeys(f.mob) && f.mob.onGround() && f.distanceTo(this.player) > 7 && f.distanceTo(this.player) < 30)) {
+            Vec3 way = m.mob.getEyePosition().subtract(this.player.getEyePosition());
+            if (look.dot(way.normalize()) < 0.985 || !m.sees(this.player)) {
+                continue;
+            }
+            double side = this.level.getRandom().nextBoolean() ? 2.6 : -2.6;
+            Vec3 flat = way.multiply(1, 0, 1).normalize();
+            m.order(m.mob.position().add(-flat.z * side - flat.x, 0, flat.x * side - flat.z), 1.5, 0.6, 16);
+            this.nextDodgeAt = this.now() + 50;
+            Playbook.seen(this.player, PlayType.DODGE);
+            return;
+        }
+    }
+
     private void pickPlay() {
         boolean bigRuns = false;
         int small = 0;
@@ -444,7 +475,7 @@ public final class Team {
         }
         Map<PlayType, Double> luck = new EnumMap<>(PlayType.class);
         for (PlayType t : options) {
-            double w = t.weight * (Playbook.hasSeen(this.player, t) ? 1 : 2.5) / (1 + this.timesRun.getOrDefault(t, 0));
+            double w = t.weight * Habits.luck(this.player, t) * (Playbook.hasSeen(this.player, t) ? 1 : 2.5) / (1 + this.timesRun.getOrDefault(t, 0));
             luck.put(t, -Math.log(1 - this.level.getRandom().nextDouble()) / w);
         }
         options.sort(Comparator.comparingDouble(luck::get));
@@ -489,6 +520,7 @@ public final class Team {
     void memberHurt(Member m, DamageSource source, float amount) {
         if (source.getEntity() == this.player) {
             m.hurtAt = this.now();
+            Habits.note(this.player, source.getDirectEntity() == this.player ? Habits.Style.SWORD : Habits.Style.BOW, 1);
         }
         if (m.play != null) {
             m.play.hurt(m, source, amount);
@@ -548,6 +580,7 @@ public final class Team {
     }
 
     void playerBlocked(DamageSource source) {
+        Habits.note(this.player, Habits.Style.SHIELD, 1);
         for (Play p : new ArrayList<>(this.plays)) {
             p.blocked(source);
         }

@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/basics",
+  "display": {
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "mwt.play.guard_break",
+      "fallback": "Shield Breaker"
+    },
+    "description": {
+      "translate": "mwt.play.guard_break.text",
+      "fallback": "Stay behind a shield too long and one of them rams it down. Step aside when it growls."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

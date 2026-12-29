@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/guard_break",
+  "display": {
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "mwt.beaten.guard_break",
+      "fallback": "Nothing There"
+    },
+    "description": {
+      "translate": "mwt.beaten.guard_break.text",
+      "fallback": "Dodge a shield breaker, or stop it first"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

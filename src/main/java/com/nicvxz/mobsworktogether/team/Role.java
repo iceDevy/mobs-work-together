@@ -13,10 +13,12 @@ import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Phantom;
+import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.Silverfish;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.monster.hoglin.HoglinBase;
+import net.minecraft.world.entity.monster.illager.Evoker;
 import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
@@ -91,7 +93,7 @@ public enum Role {
         if (mob instanceof Phantom || mob instanceof Blaze) {
             return FLYER;
         }
-        if (mob instanceof AbstractCubeMob || mob instanceof Silverfish || mob instanceof Endermite) {
+        if (mob instanceof AbstractCubeMob || mob instanceof Silverfish || mob instanceof Endermite || mob instanceof Ravager || mob instanceof Evoker) {
             return EXTRA;
         }
         return null;

@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.nicvxz.mobsworktogether.play.Play;
 import com.nicvxz.mobsworktogether.play.PlayType;
 import com.nicvxz.mobsworktogether.play.Show;
+import com.nicvxz.mobsworktogether.team.Habits;
 import com.nicvxz.mobsworktogether.team.Lang;
 import com.nicvxz.mobsworktogether.team.Playbook;
 import com.nicvxz.mobsworktogether.team.TeamManager;
@@ -47,6 +48,10 @@ public final class TeamCommand {
             play.then(Commands.literal(t.id).then(Commands.literal("on").executes(c -> toggle(c, t, true))).then(Commands.literal("off").executes(c -> toggle(c, t, false))));
             show.then(Commands.literal(t.id).executes(c -> show(c, t)));
         }
+        root.then(Commands.literal("learned").executes(TeamCommand::learned).then(Commands.literal("forget").executes(c -> {
+            Habits.forget(c.getSource().getPlayerOrException());
+            return say(c, "The mobs forgot how you fight.");
+        })));
         root.then(play);
         root.then(show);
         dispatcher.register(root);
@@ -144,6 +149,20 @@ public final class TeamCommand {
     private static MutableComponent button(String label, String command, String tip) {
         return Component.literal(label).withStyle(style -> style.withBold(false).withColor(ChatFormatting.AQUA).withClickEvent(Compat.run(command))
                 .withHoverEvent(Compat.tip(Component.literal(tip))));
+    }
+
+    private static int learned(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        ServerPlayer player = c.getSource().getPlayerOrException();
+        MutableComponent text = Component.literal("What the mobs learned about you").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+        for (Habits.Style style : Habits.Style.values()) {
+            int full = (int) Math.floor(Habits.level(player, style) * 10);
+            text.append(plain("\n"));
+            text.append(Component.literal("|".repeat(full)).withStyle(s -> s.withBold(false).withColor(full == 10 ? ChatFormatting.RED : ChatFormatting.YELLOW)));
+            text.append(Component.literal("|".repeat(10 - full)).withStyle(s -> s.withBold(false).withColor(ChatFormatting.DARK_GRAY)));
+            text.append(plain(" " + style.text));
+        }
+        c.getSource().sendSuccess(() -> text, false);
+        return 1;
     }
 
     private static int plays(CommandContext<CommandSourceStack> c) {

@@ -1,6 +1,7 @@
 package com.nicvxz.mobsworktogether.team;
 
 import com.nicvxz.mobsworktogether.Config;
+import com.nicvxz.mobsworktogether.play.Grudge;
 import com.nicvxz.mobsworktogether.play.Play;
 import com.nicvxz.mobsworktogether.play.PlayType;
 import java.util.ArrayList;
@@ -113,6 +114,7 @@ public final class TeamManager {
             for (ServerPlayer player : this.level.players()) {
                 if ((now + player.getId()) % 10 == 0 && huntable(player)) {
                     this.scan(player);
+                    Grudge.look(player);
                 }
             }
         }
@@ -173,6 +175,9 @@ public final class TeamManager {
     }
 
     public void died(LivingEntity victim, DamageSource source) {
+        if (victim instanceof Mob mob) {
+            Grudge.died(mob, source);
+        }
         Member m = Member.of(victim);
         if (m != null) {
             m.team.memberDied(m, source);

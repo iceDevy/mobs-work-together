@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/friends",
+  "display": {
+    "icon": {
+      "id": "minecraft:string"
+    },
+    "title": {
+      "translate": "mwt.play.cat_guard",
+      "fallback": "Cat on Duty"
+    },
+    "description": {
+      "translate": "mwt.play.cat_guard.text",
+      "fallback": "Your cat goes after creepers that come for you, and they run."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

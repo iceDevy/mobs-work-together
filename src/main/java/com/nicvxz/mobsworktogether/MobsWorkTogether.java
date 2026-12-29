@@ -1,10 +1,13 @@
 package com.nicvxz.mobsworktogether;
 
+import com.nicvxz.mobsworktogether.play.Grudge;
 import com.nicvxz.mobsworktogether.play.PlayType;
+import com.nicvxz.mobsworktogether.team.Habits;
 import com.nicvxz.mobsworktogether.team.Playbook;
 import com.nicvxz.mobsworktogether.team.TeamManager;
 import com.nicvxz.mobsworktogether.wild.Wild;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -26,6 +29,10 @@ public final class MobsWorkTogether {
         Config.load(Platform.configDir());
     }
 
+    public static void worldOpens(MinecraftServer server) {
+        Habits.open(server);
+    }
+
     public static Identifier id(String path) {
         //#if MC >= 12101
         return Identifier.fromNamespaceAndPath(ID, path);
@@ -38,6 +45,9 @@ public final class MobsWorkTogether {
         if (Config.enabled && !Compat.isFrozen(level)) {
             TeamManager.of(level).tick();
             Wild.of(level).tick();
+            if (level.getGameTime() % 6000 == 0) {
+                Habits.save();
+            }
         }
     }
 
@@ -69,9 +79,10 @@ public final class MobsWorkTogether {
         }
     }
 
-    public static void playerDied(ServerPlayer player) {
+    public static void playerDied(ServerPlayer player, DamageSource source) {
         if (Config.enabled) {
             TeamManager.of(Compat.level(player)).playerDied(player);
+            Grudge.won(player, source);
         }
     }
 
@@ -82,6 +93,7 @@ public final class MobsWorkTogether {
 
     public static void serverStopping() {
         letEverybodyGo();
+        Habits.close();
         Playbook.forget();
     }
 }

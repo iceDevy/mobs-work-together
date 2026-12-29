@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/basics",
+  "display": {
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "mwt.play.learning",
+      "fallback": "They're Learning"
+    },
+    "description": {
+      "translate": "mwt.play.learning.text",
+      "fallback": "Mobs remember how you fight and pick moves against it. Change your style and they have to start over."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/door_knock",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_door"
+    },
+    "title": {
+      "translate": "mwt.beaten.door_knock",
+      "fallback": "Nobody Home"
+    },
+    "description": {
+      "translate": "mwt.beaten.door_knock.text",
+      "fallback": "Wait until they give up, or take one of them out"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

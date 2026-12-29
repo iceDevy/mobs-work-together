@@ -51,6 +51,6 @@ public abstract class ServerPlayerMixin {
 //#endif
     @Inject(method = "die", at = @At("HEAD"))
     private void mwt$died(DamageSource source, CallbackInfo ci) {
-        MobsWorkTogether.playerDied((ServerPlayer) (Object) this);
+        MobsWorkTogether.playerDied((ServerPlayer) (Object) this, source);
     }
 }

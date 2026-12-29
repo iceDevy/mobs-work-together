@@ -30,9 +30,11 @@ import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
@@ -95,6 +97,15 @@ public final class Wild {
             }
             if (t % 20 == 5 && Config.on(PlayType.VILLAGE_WATCH) && now >= this.nextAlarm) {
                 this.watch(player);
+            }
+            if (t % 20 == 12 && Config.on(PlayType.GUARD_DOG)) {
+                this.guardDogs(player);
+            }
+            if (t % 20 == 17 && Config.on(PlayType.CAT_GUARD)) {
+                this.cats(player);
+            }
+            if (t % 160 == 33 && Config.on(PlayType.HUDDLE) && !this.level.isBrightOutside()) {
+                this.huddle(player);
             }
             if (t % 80 == 15 && Config.on(PlayType.GOLEM_CREW)) {
                 this.repair(player);
@@ -295,6 +306,122 @@ public final class Wild {
             }
             Playbook.seen(owner, PlayType.WOLF_PACK);
         });
+    }
+
+    private void guardDogs(ServerPlayer owner) {
+        long now = this.level.getGameTime();
+        List<Wolf> dogs = this.level.getEntitiesOfClass(Wolf.class, owner.getBoundingBox().inflate(12, 6, 12),
+                w -> w.isAlive() && w.isTame() && !w.isBaby() && w.getTarget() == null && w.getOwner() == owner && this.waiting.getOrDefault(w.getUUID(), 0L) <= now);
+        if (dogs.isEmpty()) {
+            return;
+        }
+        Vec3 look = owner.getViewVector(1);
+        for (Monster danger : this.level.getEntitiesOfClass(Monster.class, owner.getBoundingBox().inflate(14, 6, 14), m -> m.isAlive() && m.getTarget() == owner)) {
+            Vec3 way = danger.position().subtract(owner.position());
+            if (look.dot(way.normalize()) > 0.35) {
+                continue;
+            }
+            dogs.sort(Comparator.comparingDouble(w -> w.distanceToSqr(danger)));
+            Wolf dog = dogs.get(0);
+            this.waiting.put(dog.getUUID(), now + 160);
+            for (int i = 0; i < 12; i++) {
+                this.manager.after(1 + i * 3, () -> {
+                    if (dog.isAlive() && danger.isAlive()) {
+                        dog.getLookControl().setLookAt(danger, 60, 60);
+                    }
+                });
+            }
+            this.level.playSound(null, dog, Compat.sound("entity.wolf.growl"), dog.getSoundSource(), 1.3F, 1);
+            Playbook.seen(owner, PlayType.GUARD_DOG);
+            return;
+        }
+    }
+
+    private void cats(ServerPlayer owner) {
+        long now = this.level.getGameTime();
+        for (Cat cat : this.level.getEntitiesOfClass(Cat.class, owner.getBoundingBox().inflate(12, 6, 12),
+                c -> c.isAlive() && c.isTame() && !c.isBaby() && !c.isOrderedToSit() && !c.isPassenger() && c.getOwner() == owner
+                        && !this.errands.containsKey(c) && this.waiting.getOrDefault(c.getUUID(), 0L) <= now)) {
+            Creeper threat = null;
+            for (Creeper c : this.level.getEntitiesOfClass(Creeper.class, owner.getBoundingBox().inflate(13, 5, 13), c -> c.isAlive() && c.getTarget() == owner && c.getSwellDir() <= 0)) {
+                if (threat == null || c.distanceToSqr(owner) < threat.distanceToSqr(owner)) {
+                    threat = c;
+                }
+            }
+            if (threat == null) {
+                return;
+            }
+            Creeper creeper = threat;
+            this.waiting.put(cat.getUUID(), now + 240);
+            Errand e = this.errand(cat, 90, 1.5, 3.4);
+            e.follow = creeper;
+            e.arrive = () -> this.level.playSound(null, cat, Compat.sound("entity.cat.hiss"), cat.getSoundSource(), 1.2F, 1);
+            this.send(e);
+            this.level.playSound(null, cat, Compat.sound("entity.cat.hiss"), cat.getSoundSource(), 1, 1.1F);
+            Playbook.seen(owner, PlayType.CAT_GUARD);
+            return;
+        }
+    }
+
+    private void huddle(ServerPlayer player) {
+        List<Animal> all = this.level.getEntitiesOfClass(Animal.class, player.getBoundingBox().inflate(28, 8, 28), a -> this.mayHuddle(a, player));
+        if (all.size() < 4 || all.size() > 60) {
+            return;
+        }
+        List<Animal> herd = List.of();
+        for (Animal heart : all) {
+            List<Animal> around = new ArrayList<>();
+            for (Animal a : all) {
+                if (a.getClass() == heart.getClass() && a.distanceToSqr(heart) < 15 * 15) {
+                    around.add(a);
+                }
+            }
+            if (around.size() > herd.size() && around.size() <= 14) {
+                herd = around;
+            }
+        }
+        if (herd.size() >= 4 && this.gather(herd) && player.distanceToSqr(herd.get(0)) < 20 * 20) {
+            Playbook.seen(player, PlayType.HUDDLE);
+        }
+    }
+
+    private boolean mayHuddle(Animal a, ServerPlayer player) {
+        return a.isAlive() && !a.isNoAi() && a.onGround() && !(a instanceof NeutralMob) && !(a instanceof TamableAnimal) && !isPet(a) && !a.isPassenger() && !a.isVehicle()
+                && !a.isLeashed() && !a.isInLove() && !this.errands.containsKey(a) && !a.isFood(player.getMainHandItem()) && !a.isFood(player.getOffhandItem());
+    }
+
+    public boolean gather(List<Animal> herd) {
+        Vec3 middle = Vec3.ZERO;
+        for (Animal a : herd) {
+            middle = middle.add(a.position());
+        }
+        middle = middle.scale(1.0 / herd.size());
+        List<Animal> old = new ArrayList<>();
+        List<Animal> young = new ArrayList<>();
+        for (Animal a : herd) {
+            (a.isBaby() ? young : old).add(a);
+        }
+        if (old.size() > 12) {
+            return false;
+        }
+        double wide = herd.get(0).getBbWidth();
+        double radius = Math.max(young.isEmpty() ? 0.9 : 1.5, old.size() * (wide + 0.35) / (Math.PI * 2));
+        Vec3 heart = middle;
+        old.sort(Comparator.comparingDouble(a -> Math.atan2(a.getZ() - heart.z, a.getX() - heart.x)));
+        for (int i = 0; i < old.size(); i++) {
+            double a = Math.PI * 2 * i / old.size() - Math.PI;
+            this.rest(old.get(i), middle.add(Math.cos(a) * radius, 0, Math.sin(a) * radius));
+        }
+        for (Animal a : young) {
+            this.rest(a, middle);
+        }
+        return true;
+    }
+
+    private void rest(Animal a, Vec3 at) {
+        Errand e = this.errand(a, 420 + this.level.getRandom().nextInt(60), 0.9, 0.8);
+        e.to = at;
+        this.send(e);
     }
 
     private boolean canHelp(Villager v) {

@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/friends",
+  "display": {
+    "icon": {
+      "id": "minecraft:white_wool"
+    },
+    "title": {
+      "translate": "mwt.play.huddle",
+      "fallback": "Cuddle Time"
+    },
+    "description": {
+      "translate": "mwt.play.huddle.text",
+      "fallback": "At night a herd stands close together, with the little ones in the middle."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

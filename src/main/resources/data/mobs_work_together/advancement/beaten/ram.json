@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/ram",
+  "display": {
+    "icon": {
+      "id": "minecraft:goat_horn"
+    },
+    "title": {
+      "translate": "mwt.beaten.ram",
+      "fallback": "Missed"
+    },
+    "description": {
+      "translate": "mwt.beaten.ram.text",
+      "fallback": "Dodge a ravager, or stop it with a shield"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

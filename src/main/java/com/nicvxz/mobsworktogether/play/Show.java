@@ -2,10 +2,12 @@ package com.nicvxz.mobsworktogether.play;
 
 import com.nicvxz.mobsworktogether.Compat;
 import com.nicvxz.mobsworktogether.Config;
+import com.nicvxz.mobsworktogether.team.Habits;
 import com.nicvxz.mobsworktogether.team.Member;
 import com.nicvxz.mobsworktogether.team.Role;
 import com.nicvxz.mobsworktogether.team.Team;
 import com.nicvxz.mobsworktogether.team.TeamManager;
+import com.nicvxz.mobsworktogether.wild.Wild;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -17,6 +19,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -25,7 +28,8 @@ import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 public final class Show {
     private static final String CAST = "mwt_show";
     private static final List<PlayType> ANYWHERE = List.of(PlayType.FLAG_SQUAD, PlayType.BABY_TOSS, PlayType.BOMB_ESCORT, PlayType.VOLLEY, PlayType.SPIDER_CAVALRY,
-            PlayType.SPECIAL_DELIVERY, PlayType.WITCH_DOCTOR, PlayType.SLIME_MERGE, PlayType.DIVE_BOMB, PlayType.CROSSFIRE);
+            PlayType.SPECIAL_DELIVERY, PlayType.WITCH_DOCTOR, PlayType.SLIME_MERGE, PlayType.DIVE_BOMB, PlayType.CROSSFIRE,
+            PlayType.PLAY_DEAD, PlayType.RAM, PlayType.BODYGUARD, PlayType.FIRING_LINE, PlayType.DODGE);
     private static PlayType last;
 
     private Show() {}
@@ -48,6 +52,9 @@ public final class Show {
             ideas.add(0, ladder ? PlayType.DEAD_LADDER : PlayType.AIRLIFT);
         } else if (!Breach.weakSpots(Compat.level(player), player.blockPosition()).isEmpty()) {
             ideas.add(0, PlayType.BREACH);
+        }
+        if (player.isInWater() && !player.isPassenger()) {
+            ideas.add(0, PlayType.UNDERTOW);
         }
         ideas.removeIf(t -> !Config.on(t));
         return ideas;
@@ -82,6 +89,72 @@ public final class Show {
                     m.setYBodyRot(m.getYRot());
                 }
                 TeamManager.of(level).ears.demo(player, cast);
+                return null;
+            }
+            case LEARNING -> {
+                return "Just keep playing. /mwt learned shows what the mobs know about you.";
+            }
+            case DODGE -> {
+                add(cast, player, EntityTypes.ZOMBIE, 2, 17);
+                for (int i = 0; i < 9; i++) {
+                    Habits.note(player, Habits.Style.BOW, 1);
+                }
+            }
+            case GUARD_BREAK -> add(cast, player, EntityTypes.ZOMBIE, 1, 8);
+            case HIGH_GROUND -> {
+                if (!HighGround.hillNear(player)) {
+                    return "Find a place with a small hill or a wall nearby first.";
+                }
+                add(cast, player, EntityTypes.SKELETON, 1, 11);
+            }
+            case GRUDGE -> {
+                Mob rival = add(cast, player, EntityTypes.ZOMBIE, 1, 12);
+                Grudge.take(player, rival);
+            }
+            case PLAY_DEAD -> {
+                add(cast, player, EntityTypes.ZOMBIE, 2, 7);
+                cast.get(0).setHealth(8);
+            }
+            case DOOR_KNOCK -> {
+                if (level.canSeeSky(player.blockPosition().above())) {
+                    return "Go into a room with a roof and shut the door first.";
+                }
+                add(cast, player, EntityTypes.ZOMBIE, 3, 11);
+            }
+            case UNDERTOW -> {
+                if (!player.isInWater()) {
+                    return "Swim in deep water first.";
+                }
+                add(cast, player, EntityTypes.DROWNED, 1, 7);
+            }
+            case RAM -> add(cast, player, EntityTypes.RAVAGER, 1, 14);
+            case BODYGUARD -> {
+                add(cast, player, EntityTypes.EVOKER, 1, 15);
+                add(cast, player, EntityTypes.VINDICATOR, 2, 12);
+            }
+            case FIRING_LINE -> add(cast, player, EntityTypes.PILLAGER, 5, 12);
+            case HUDDLE -> {
+                add(cast, player, EntityTypes.SHEEP, 7, 8);
+                add(cast, player, EntityTypes.SHEEP, 2, 6);
+                List<Animal> herd = new ArrayList<>();
+                cast.forEach(m -> herd.add((Animal) m));
+                herd.get(7).setAge(-24000);
+                herd.get(8).setAge(-24000);
+                Wild.of(level).gather(herd);
+                com.nicvxz.mobsworktogether.team.Playbook.seen(player, PlayType.HUDDLE);
+                return null;
+            }
+            case GUARD_DOG -> {
+                Mob dog = add(cast, player, EntityTypes.WOLF, 1, 3);
+                ((TamableAnimal) dog).tame(player);
+                ((TamableAnimal) dog).setOrderedToSit(true);
+                spawn(player, EntityTypes.HUSK, 10, Math.PI).setTarget(player);
+                return null;
+            }
+            case CAT_GUARD -> {
+                Mob cat = add(cast, player, EntityTypes.CAT, 1, 3);
+                ((TamableAnimal) cat).tame(player);
+                spawn(player, EntityTypes.CREEPER, 11, Math.PI).setTarget(player);
                 return null;
             }
             case FLAG_SQUAD -> {

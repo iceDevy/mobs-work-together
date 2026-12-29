@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/grudge",
+  "display": {
+    "icon": {
+      "id": "minecraft:player_head"
+    },
+    "title": {
+      "translate": "mwt.beaten.grudge",
+      "fallback": "Got My Head Back"
+    },
+    "description": {
+      "translate": "mwt.beaten.grudge.text",
+      "fallback": "Defeat the mob that wears your head"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

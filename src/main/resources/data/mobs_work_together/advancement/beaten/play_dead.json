@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/play_dead",
+  "display": {
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "mwt.beaten.play_dead",
+      "fallback": "Nice Try"
+    },
+    "description": {
+      "translate": "mwt.beaten.play_dead.text",
+      "fallback": "Hit a zombie that only plays dead, or defeat it when it gets up"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/bodyguard",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_axe"
+    },
+    "title": {
+      "translate": "mwt.beaten.bodyguard",
+      "fallback": "Job Opening"
+    },
+    "description": {
+      "translate": "mwt.beaten.bodyguard.text",
+      "fallback": "Defeat the one they protect, or all of the guards"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
