@@ -39,18 +39,20 @@ public abstract class FollowParentGoalMixin {
 
     @Inject(method = "canUse", at = @At("HEAD"), cancellable = true)
     private void mwt$lineUp(CallbackInfoReturnable<Boolean> cir) {
-        if (this.animal.tickCount < this.mwt$lookAgain && this.mwt$inLine) {
-            cir.setReturnValue(false);
+        if (this.animal.tickCount < this.mwt$lookAgain) {
+            if (this.mwt$inLine) {
+                cir.setReturnValue(this.parent != null && this.parent.isAlive() && this.animal.distanceToSqr(this.parent) > this.mwt$gap());
+            }
             return;
         }
         this.mwt$inLine = false;
         if (this.animal.getAge() < 0 && Config.enabled && Config.on(PlayType.SINGLE_FILE)) {
             Animal ahead = Wild.inFrontOf(this.animal);
+            this.mwt$lookAgain = this.animal.tickCount + (ahead == null ? 30 : 12) + this.animal.getRandom().nextInt(6);
             if (ahead != null) {
                 this.parent = ahead;
                 this.mwt$inLine = true;
                 this.mwt$nextPath = 0;
-                this.mwt$lookAgain = this.animal.tickCount + 4;
                 cir.setReturnValue(this.animal.distanceToSqr(ahead) > this.mwt$gap());
             }
         }

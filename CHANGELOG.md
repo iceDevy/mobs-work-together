@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1
+
+- Fixed a crash ("Ticking entity") when a mob died in the middle of its own hit, for example on Thorns armor. Same for animals that got hurt while busy.
+- Fixed webs that stayed in the world when you left before they were gone.
+- Mobs don't search for a way to spots they can't reach. About half the work in big fights on rough ground.
+- Languages and moves load when the world opens, not in the middle of a fight. Saving happens in the background.
+
 ## 2.0.0
 
 - Mobs learn how you fight and pick moves against it. `/mwt learned` shows what they know, `/mwt learned forget` clears it.

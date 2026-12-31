@@ -145,9 +145,11 @@ public final class Team {
             this.checkMembers();
             this.look();
         }
-        for (Play p : new ArrayList<>(this.plays)) {
-            if (!p.run()) {
-                this.plays.remove(p);
+        if (!this.plays.isEmpty()) {
+            for (Play p : new ArrayList<>(this.plays)) {
+                if (!p.run()) {
+                    this.plays.remove(p);
+                }
             }
         }
         if (this.members.isEmpty()) {
@@ -196,12 +198,18 @@ public final class Team {
                     continue;
                 }
             }
-            Role role = Role.of(mob);
-            if (role == null) {
-                this.remove(m);
-                continue;
+            if ((now + mob.getId()) % 20 < 5) {
+                Role role = Role.of(mob);
+                if (role == null) {
+                    this.remove(m);
+                    continue;
+                }
+                m.role = role;
+                if (m.farSighted && mob.distanceToSqr(this.player) < 14 * 14) {
+                    m.farSighted = false;
+                    Compat.knowsTheWay(mob, false);
+                }
             }
-            m.role = role;
             if (m.play != null) {
                 continue;
             }
@@ -435,6 +443,7 @@ public final class Team {
             f.setTarget(this.player);
             Member m = this.join(f, role, false);
             if (m != null && f.distanceToSqr(this.player) > 20 * 20) {
+                m.farSighted = true;
                 Compat.knowsTheWay(f, true);
             }
         });

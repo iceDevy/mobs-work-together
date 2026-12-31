@@ -3,6 +3,7 @@ package com.nicvxz.mobsworktogether;
 import com.nicvxz.mobsworktogether.play.Grudge;
 import com.nicvxz.mobsworktogether.play.PlayType;
 import com.nicvxz.mobsworktogether.team.Habits;
+import com.nicvxz.mobsworktogether.team.Lang;
 import com.nicvxz.mobsworktogether.team.Playbook;
 import com.nicvxz.mobsworktogether.team.TeamManager;
 import com.nicvxz.mobsworktogether.wild.Wild;
@@ -31,6 +32,21 @@ public final class MobsWorkTogether {
 
     public static void worldOpens(MinecraftServer server) {
         Habits.open(server);
+        warmUp();
+    }
+
+    private static void warmUp() {
+        Lang.find("en_us", "mwt.squad.name");
+        for (String name : new String[] {"team.Team", "team.Member", "team.Walker", "team.Formation", "team.FlagSquad", "team.Voice", "team.TeamGoal", "wild.Errand",
+                "play.Airlift", "play.BabyToss", "play.BoatFlip", "play.Bodyguard", "play.BombEscort", "play.Breach", "play.Crossfire", "play.DeadLadder", "play.DiveBomb",
+                "play.DoorKnock", "play.FiringLine", "play.GetHelp", "play.GuardBreak", "play.HighGround", "play.PlayDead", "play.Ram", "play.SlimeMerge",
+                "play.SpecialDelivery", "play.SpiderCavalry", "play.Undertow", "play.Volley", "play.WebTrap", "play.WitchDoctor"}) {
+            try {
+                Class.forName(MobsWorkTogether.class.getPackageName() + "." + name);
+            } catch (ClassNotFoundException e) {
+                LOG.debug("Not there: {}", name);
+            }
+        }
     }
 
     public static Identifier id(String path) {

@@ -81,10 +81,12 @@ public final class Wild {
 
     public void tick() {
         long now = this.level.getGameTime();
-        for (Errand e : new ArrayList<>(this.errands.values())) {
-            if (!e.run(now)) {
-                this.errands.remove(e.mob);
-                e.finish();
+        if (!this.errands.isEmpty()) {
+            for (Errand e : new ArrayList<>(this.errands.values())) {
+                if (!e.run(now)) {
+                    this.errands.remove(e.mob, e);
+                    e.finish();
+                }
             }
         }
         for (ServerPlayer player : this.level.players()) {
@@ -133,8 +135,14 @@ public final class Wild {
     }
 
     public void hurt(LivingEntity victim, DamageSource source) {
-        if (!(victim instanceof Animal animal) || !(source.getEntity() instanceof LivingEntity attacker) || attacker == victim || victim instanceof NeutralMob
-                || isPet(animal)) {
+        if (victim instanceof Animal animal && source.getEntity() instanceof LivingEntity attacker && attacker != victim && !(victim instanceof NeutralMob)
+                && !isPet(animal)) {
+            this.manager.after(0, () -> this.react(animal, attacker));
+        }
+    }
+
+    private void react(Animal animal, LivingEntity attacker) {
+        if (animal.isRemoved() && !animal.isDeadOrDying() || animal.level() != this.level) {
             return;
         }
         List<Animal> herd = this.level.getEntitiesOfClass(Animal.class, animal.getBoundingBox().inflate(11, 4, 11),
@@ -158,6 +166,10 @@ public final class Wild {
             return;
         }
         this.nextBang = now + 20;
+        this.manager.after(0, () -> this.scare(at));
+    }
+
+    private void scare(Vec3 at) {
         List<Animal> all = this.level.getEntitiesOfClass(Animal.class, new AABB(at, at).inflate(16, 8, 16),
                 a -> a.isAlive() && !a.isNoAi() && !a.isPassenger() && !a.isVehicle() && !(a instanceof NeutralMob) && !isPet(a) && !a.isLeashed());
         while (!all.isEmpty()) {

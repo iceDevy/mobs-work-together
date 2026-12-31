@@ -39,6 +39,8 @@ public final class Habits {
     private static final Map<UUID, UUID> RIVALS = new HashMap<>();
     private static Path file;
     private static boolean changed;
+    private static int saves;
+    private static int written;
 
     private Habits() {}
 
@@ -72,9 +74,17 @@ public final class Habits {
     }
 
     public static void save() {
-        if (!changed || file == null) {
-            return;
+        if (changed && file != null) {
+            Path to = file;
+            Properties p = collect();
+            int number = ++saves;
+            Thread t = new Thread(() -> write(to, p, number), "Mobs Work Together saves");
+            t.setDaemon(true);
+            t.start();
         }
+    }
+
+    private static Properties collect() {
         changed = false;
         Properties p = new Properties();
         KNOWN.forEach((id, v) -> {
@@ -85,18 +95,28 @@ public final class Habits {
             p.setProperty(id.toString(), s.toString());
         });
         RIVALS.forEach((player, mob) -> p.setProperty("rival." + player, mob.toString()));
+        return p;
+    }
+
+    private static synchronized void write(Path to, Properties p, int number) {
+        if (number < written) {
+            return;
+        }
+        written = number;
         try {
-            Files.createDirectories(file.getParent());
-            try (Writer w = Files.newBufferedWriter(file)) {
+            Files.createDirectories(to.getParent());
+            try (Writer w = Files.newBufferedWriter(to)) {
                 p.store(w, "What the mobs learned about each player. Delete this file and they start again");
             }
         } catch (IOException e) {
-            MobsWorkTogether.LOG.warn("Could not save {}", file, e);
+            MobsWorkTogether.LOG.warn("Could not save {}", to, e);
         }
     }
 
     public static void close() {
-        save();
+        if (changed && file != null) {
+            write(file, collect(), ++saves);
+        }
         KNOWN.clear();
         RIVALS.clear();
         file = null;

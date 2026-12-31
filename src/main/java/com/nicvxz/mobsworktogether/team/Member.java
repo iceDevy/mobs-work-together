@@ -12,6 +12,7 @@ public final class Member {
     public Role role;
     public Play play;
     public boolean ownWill;
+    boolean farSighted;
     final long joinedAt;
     boolean attacker = true;
     long hurtAt = -1000;
@@ -47,7 +48,11 @@ public final class Member {
     void leave() {
         this.play = null;
         this.orderUntil = 0;
-        Compat.goals(this.mob).removeGoal(this.goal);
+        if (this.mob.isAlive()) {
+            Compat.goals(this.mob).removeGoal(this.goal);
+        } else {
+            this.team.manager.after(1, () -> Compat.goals(this.mob).removeGoal(this.goal));
+        }
         Compat.knowsTheWay(this.mob, false);
         if (((TeamMob) this.mob).mobsworktogether$member() == this) {
             ((TeamMob) this.mob).mobsworktogether$member(null);
@@ -80,7 +85,7 @@ public final class Member {
         this.reach = reach;
         this.lookAtTarget = true;
         this.orderUntil = this.team.now() + ticks;
-        this.walk(to, speed, reach);
+        this.walker.walk(to, speed, reach, true);
     }
 
     void orderSearch(Vec3 to, double speed, int ticks) {
@@ -96,7 +101,7 @@ public final class Member {
         if (this.play != null || this.team.now() >= this.orderUntil) {
             return;
         }
-        this.walk(this.goTo, this.speed, this.reach);
+        this.walker.walk(this.goTo, this.speed, this.reach, true);
         if (this.lookAtTarget && this.team.player != null) {
             this.lookAt(this.team.player);
         }

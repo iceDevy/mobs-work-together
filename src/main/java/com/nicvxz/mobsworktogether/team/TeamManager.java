@@ -88,6 +88,13 @@ public final class TeamManager {
         return path;
     }
 
+    Path findPath(Mob mob, BlockPos to, int reach, int longest) {
+        long start = System.nanoTime();
+        Path path = mob.getNavigation().createPath(to, reach, longest);
+        this.pathTime += System.nanoTime() - start;
+        return path;
+    }
+
     public void after(int ticks, Runnable what) {
         this.later.add(new Later(this.level.getGameTime() + ticks, what));
     }
@@ -102,17 +109,13 @@ public final class TeamManager {
             due.forEach(l -> l.what.run());
         }
         if (!this.webs.isEmpty() && now % 5 == 0) {
-            for (Map.Entry<BlockPos, Long> e : new ArrayList<>(this.webs.entrySet())) {
-                if (e.getValue() <= now) {
-                    this.removeWeb(e.getKey());
-                    this.webs.remove(e.getKey());
-                }
-            }
+            this.webs.entrySet().removeIf(e -> e.getValue() <= now && this.level.isLoaded(e.getKey()) && this.removeWeb(e.getKey()));
         }
         this.ears.tick();
         if (this.level.getDifficulty() != Difficulty.PEACEFUL) {
             for (ServerPlayer player : this.level.players()) {
                 if ((now + player.getId()) % 10 == 0 && huntable(player)) {
+                    Lang.prepare(player);
                     this.scan(player);
                     Grudge.look(player);
                 }
@@ -207,10 +210,11 @@ public final class TeamManager {
         return true;
     }
 
-    private void removeWeb(BlockPos pos) {
-        if (this.level.isLoaded(pos) && this.level.getBlockState(pos).is(Blocks.COBWEB)) {
+    private boolean removeWeb(BlockPos pos) {
+        if (this.level.getBlockState(pos).is(Blocks.COBWEB)) {
             this.level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         }
+        return true;
     }
 
     public int webCount() {

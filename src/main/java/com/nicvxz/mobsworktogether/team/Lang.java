@@ -26,6 +26,10 @@ public final class Lang {
         return player == null ? ENGLISH : Compat.language(player).toLowerCase(Locale.ROOT);
     }
 
+    static void prepare(ServerPlayer player) {
+        table(of(player));
+    }
+
     private static Map<String, String> table(String language) {
         if (LOADED.size() > 200) {
             LOADED.clear();
