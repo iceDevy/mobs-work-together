@@ -458,4 +458,17 @@ public final class Compat {
         //$$ return source -> source.hasPermission(2);
         //#endif
     }
+
+    public static boolean ownsWorld(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null || source.getServer() == null) {
+            return false;
+        }
+        com.mojang.authlib.GameProfile owner = source.getServer().getSingleplayerProfile();
+        //#if MC >= 12111
+        return owner != null && owner.name().equalsIgnoreCase(player.getGameProfile().name());
+        //#else
+        //$$ return owner != null && owner.getName().equalsIgnoreCase(player.getGameProfile().getName());
+        //#endif
+    }
 }

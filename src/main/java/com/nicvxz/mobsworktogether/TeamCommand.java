@@ -1,5 +1,6 @@
 package com.nicvxz.mobsworktogether;
 
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -12,6 +13,7 @@ import com.nicvxz.mobsworktogether.team.Lang;
 import com.nicvxz.mobsworktogether.team.Playbook;
 import com.nicvxz.mobsworktogether.team.TeamManager;
 import java.util.Locale;
+import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -21,40 +23,53 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class TeamCommand {
+    private static final Predicate<CommandSourceStack> CHEATS = Compat.operators();
+    private static final Predicate<CommandSourceStack> SETTINGS = s -> CHEATS.test(s) || Compat.ownsWorld(s);
+
     private TeamCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("mwt").requires(Compat.operators()).executes(TeamCommand::status);
-        root.then(Commands.literal("on").executes(c -> enable(c, true)));
-        root.then(Commands.literal("off").executes(c -> enable(c, false)));
-        root.then(Commands.literal("reload").executes(c -> {
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("mwt").executes(TeamCommand::status);
+        root.then(Commands.literal("on").executes(setting(c -> enable(c, true))));
+        root.then(Commands.literal("off").executes(setting(c -> enable(c, false))));
+        root.then(Commands.literal("reload").executes(setting(c -> {
             Config.reload();
             return say(c, "Settings loaded again from the file.");
-        }));
+        })));
         LiteralArgumentBuilder<CommandSourceStack> intensity = Commands.literal("intensity");
         for (Config.Intensity i : Config.Intensity.values()) {
-            intensity.then(Commands.literal(lower(i)).executes(c -> {
+            intensity.then(Commands.literal(lower(i)).executes(setting(c -> {
                 Config.intensity = i;
                 Config.save();
                 return say(c, "Intensity: " + lower(i));
-            }));
+            })));
         }
         root.then(intensity);
-        root.then(Commands.literal("sounds").then(Commands.literal("on").executes(c -> sounds(c, true))).then(Commands.literal("off").executes(c -> sounds(c, false))));
+        root.then(Commands.literal("sounds").then(Commands.literal("on").executes(setting(c -> sounds(c, true)))).then(Commands.literal("off").executes(setting(c -> sounds(c, false)))));
         root.then(Commands.literal("plays").executes(TeamCommand::plays));
         LiteralArgumentBuilder<CommandSourceStack> play = Commands.literal("play");
         LiteralArgumentBuilder<CommandSourceStack> show = Commands.literal("show").executes(TeamCommand::surprise);
         for (PlayType t : PlayType.values()) {
-            play.then(Commands.literal(t.id).then(Commands.literal("on").executes(c -> toggle(c, t, true))).then(Commands.literal("off").executes(c -> toggle(c, t, false))));
+            play.then(Commands.literal(t.id).then(Commands.literal("on").executes(setting(c -> toggle(c, t, true)))).then(Commands.literal("off").executes(setting(c -> toggle(c, t, false)))));
             show.then(Commands.literal(t.id).executes(c -> show(c, t)));
         }
-        root.then(Commands.literal("learned").executes(TeamCommand::learned).then(Commands.literal("forget").executes(c -> {
+        root.then(Commands.literal("learned").executes(TeamCommand::learned).then(Commands.literal("forget").executes(setting(c -> {
             Habits.forget(c.getSource().getPlayerOrException());
             return say(c, "The mobs forgot how you fight.");
-        })));
+        }))));
         root.then(play);
         root.then(show);
         dispatcher.register(root);
+    }
+
+    private static Command<CommandSourceStack> setting(Command<CommandSourceStack> command) {
+        return c -> {
+            if (SETTINGS.test(c.getSource())) {
+                return command.run(c);
+            }
+            c.getSource().sendFailure(Component.literal("Only the owner of this world or an operator can change that."));
+            return 0;
+        };
     }
 
     private static String lower(Enum<?> e) {
@@ -87,7 +102,18 @@ public final class TeamCommand {
         return say(c, title(c, t) + (on ? " is on." : " is off."));
     }
 
+    private static boolean noCheats(CommandContext<CommandSourceStack> c) {
+        if (CHEATS.test(c.getSource())) {
+            return false;
+        }
+        c.getSource().sendFailure(Component.literal("/mwt show spawns mobs, so it needs cheats. Everything else works without them."));
+        return true;
+    }
+
     private static int show(CommandContext<CommandSourceStack> c, PlayType t) throws CommandSyntaxException {
+        if (noCheats(c)) {
+            return 0;
+        }
         ServerPlayer player = c.getSource().getPlayerOrException();
         String missing = Show.start(player, t);
         if (missing != null) {
@@ -99,6 +125,9 @@ public final class TeamCommand {
     }
 
     private static int surprise(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        if (noCheats(c)) {
+            return 0;
+        }
         String missing = "Every play is switched off. Use /mwt plays";
         for (PlayType t : Show.ideas(c.getSource().getPlayerOrException())) {
             missing = Show.start(c.getSource().getPlayerOrException(), t);
@@ -132,8 +161,12 @@ public final class TeamCommand {
         }
         MutableComponent text = Component.literal("Mobs Work Together").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
                 .append(plain("\n" + (Config.enabled ? "On" : "Off") + ", " + lower(Config.intensity) + ", sounds " + (Config.sounds ? "on" : "off")))
-                .append(plain("\nTeams: " + teams + " with " + members + " mobs" + (running.isEmpty() ? "" : "\nRight now: " + running)))
-                .append(Component.literal("\n"))
+                .append(plain("\nTeams: " + teams + " with " + members + " mobs" + (running.isEmpty() ? "" : "\nRight now: " + running)));
+        if (!SETTINGS.test(s)) {
+            s.sendSuccess(() -> text.append(Component.literal("\n")).append(button("[Learned]", "/mwt learned", "What the mobs know about you")), false);
+            return members;
+        }
+        text.append(Component.literal("\n"))
                 .append(button("[Plays]", "/mwt plays", "Every play, and switches for each"))
                 .append(plain(" ")).append(button("[Chill]", "/mwt intensity chill", "Smaller teams, long breaks"))
                 .append(plain(" ")).append(button("[Normal]", "/mwt intensity normal", "The way it was made to be"))
@@ -168,6 +201,8 @@ public final class TeamCommand {
     private static int plays(CommandContext<CommandSourceStack> c) {
         ServerPlayer player = c.getSource().getPlayer();
         String l = Lang.of(player);
+        boolean settings = SETTINGS.test(c.getSource());
+        boolean cheats = CHEATS.test(c.getSource());
         MutableComponent text = Component.literal("Plays").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
         String group = "";
         for (PlayType t : PlayType.values()) {
@@ -177,14 +212,16 @@ public final class TeamCommand {
             group = t.group;
             boolean on = Config.on(t);
             text.append(plain("\n"));
-            text.append(button(on ? "[on]" : "[off]", "/mwt play " + t.id + (on ? " off" : " on"), on ? "Switch it off" : "Switch it on")
+            text.append((settings ? button(on ? "[on]" : "[off]", "/mwt play " + t.id + (on ? " off" : " on"), on ? "Switch it off" : "Switch it on") : plain(on ? "[on]" : "[off]"))
                     .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.RED));
             text.append(plain(" "));
             boolean seen = player != null && Playbook.hasSeen(player, t);
             text.append(Component.literal(Lang.get(l, "mwt.play." + t.id)).withStyle(style -> style.withBold(false).withColor(seen ? ChatFormatting.WHITE : ChatFormatting.GRAY)
                     .withHoverEvent(Compat.tip(Component.literal(Lang.get(l, "mwt.play." + t.id + ".text"))))));
-            text.append(plain(" "));
-            text.append(button("[show]", "/mwt show " + t.id, "Spawns the mobs for it in front of you"));
+            if (cheats) {
+                text.append(plain(" "));
+                text.append(button("[show]", "/mwt show " + t.id, "Spawns the mobs for it in front of you"));
+            }
         }
         c.getSource().sendSuccess(() -> text, false);
         return PlayType.values().length;

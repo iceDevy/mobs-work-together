@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.1
+
+- /mwt shows up in worlds without cheats, and the owner of the world can change every setting.
+- On servers everybody can use /mwt, /mwt plays and /mwt learned. Only operators can change settings.
+- /mwt show still needs cheats and says so.
+
 ## 2.2.0
 
 - Creepers don't blow each other up: one goes, the others wait at a safe distance for their turn.
