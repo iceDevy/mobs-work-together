@@ -646,6 +646,10 @@ public final class Team {
         this.flagless = false;
     }
 
+    public String flagName() {
+        return this.flag == null ? "" : this.flag.title(this.player).getString();
+    }
+
     boolean flagless() {
         return this.flagless || this.now() < this.flagAgainAt;
     }

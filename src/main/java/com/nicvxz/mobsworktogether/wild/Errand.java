@@ -5,6 +5,8 @@ import com.nicvxz.mobsworktogether.team.TeamManager;
 import com.nicvxz.mobsworktogether.team.TeamMob;
 import com.nicvxz.mobsworktogether.team.Walker;
 import java.util.EnumSet;
+import java.util.function.BooleanSupplier;
+import java.util.function.LongPredicate;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -20,6 +22,10 @@ final class Errand extends Goal {
     double reach;
     Runnable arrive;
     Runnable over;
+    boolean flight;
+    boolean idle;
+    LongPredicate act;
+    BooleanSupplier peace;
     final long until;
     private final Walker walker;
     private final boolean brain;
@@ -45,8 +51,14 @@ final class Errand extends Goal {
         if (now >= this.until || !this.mob.isAlive() || this.mob.isRemoved() || this.follow != null && !this.follow.isAlive() || this.walker.failedPaths > 4) {
             return false;
         }
-        if (this.brain && this.mob.hurtTime > 0 || this.mob instanceof AbstractGolem && this.mob.getTarget() != null) {
+        if (this.brain && !this.flight && this.mob.hurtTime > 0 || this.mob instanceof AbstractGolem && this.mob.getTarget() != null) {
             return false;
+        }
+        if (this.peace != null && !this.peace.getAsBoolean()) {
+            return false;
+        }
+        if (this.act != null) {
+            return this.act.test(now);
         }
         Vec3 goal = this.follow != null ? this.follow.position() : this.to;
         if (this.walker.walk(goal, this.speed, this.reach) && this.arrive != null) {
@@ -57,6 +69,20 @@ final class Errand extends Goal {
             this.mob.getLookControl().setLookAt(this.follow, 30, 30);
         }
         return true;
+    }
+
+    boolean go(Vec3 to, double speed, double reach) {
+        return this.walker.walk(to, speed, reach);
+    }
+
+    boolean failed() {
+        return this.walker.failedPaths > 2;
+    }
+
+    void stand() {
+        if (!this.mob.getNavigation().isDone()) {
+            this.walker.stop();
+        }
     }
 
     void finish() {

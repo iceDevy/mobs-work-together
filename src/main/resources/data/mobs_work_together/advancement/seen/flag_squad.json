@@ -6,11 +6,11 @@
     },
     "title": {
       "translate": "mwt.play.flag_squad",
-      "fallback": "The Flag Bearer"
+      "fallback": "Clan Boss"
     },
     "description": {
       "translate": "mwt.play.flag_squad.text",
-      "fallback": "Big squads have a name and a flag. Take down the one who carries it and the rest lose their heads."
+      "fallback": "Big groups are a clan with a name, a flag and a boss. Take down the boss and the rest lose their heads."
     },
     "frame": "task",
     "show_toast": true,

@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
@@ -37,7 +39,7 @@ public final class MobsWorkTogether {
 
     private static void warmUp() {
         Lang.find("en_us", "mwt.squad.name");
-        for (String name : new String[] {"team.Team", "team.Member", "team.Walker", "team.Formation", "team.FlagSquad", "team.Voice", "team.TeamGoal", "wild.Errand",
+        for (String name : new String[] {"team.Team", "team.Member", "team.Walker", "team.Formation", "team.FlagSquad", "team.Fuse", "team.Voice", "team.TeamGoal", "wild.Errand",
                 "play.Airlift", "play.BabyToss", "play.BoatFlip", "play.Bodyguard", "play.BombEscort", "play.Breach", "play.Crossfire", "play.DeadLadder", "play.DiveBomb",
                 "play.DoorKnock", "play.FiringLine", "play.GetHelp", "play.GuardBreak", "play.HighGround", "play.PlayDead", "play.Ram", "play.SlimeMerge",
                 "play.SpecialDelivery", "play.SpiderCavalry", "play.Undertow", "play.Volley", "play.WebTrap", "play.WitchDoctor"}) {
@@ -86,6 +88,13 @@ public final class MobsWorkTogether {
     public static void died(LivingEntity victim, DamageSource source) {
         if (Config.enabled && victim.level() instanceof ServerLevel level) {
             TeamManager.of(level).died(victim, source);
+            Wild.of(level).minds.died(victim, source.getEntity());
+        }
+    }
+
+    public static void fed(Animal animal, Player player) {
+        if (Config.enabled && animal.level() instanceof ServerLevel level) {
+            Wild.of(level).minds.fed(animal, player);
         }
     }
 

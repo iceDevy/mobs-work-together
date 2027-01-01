@@ -21,6 +21,7 @@ public enum PlayType {
     DEAD_LADDER("dead_ladder", "undead", "ladder", 10, 300, true, DeadLadder::plan),
     BABY_TOSS("baby_toss", "undead", "snowball", 9, 300, true, BabyToss::plan),
     BOMB_ESCORT("bomb_escort", "boom", "gunpowder", 9, 400, true, BombEscort::plan),
+    ONE_BY_ONE("one_by_one", "boom", "creeper_spawn_egg", false),
     BREACH("breach", "boom", "tnt", 8, 500, true, Breach::plan),
     VOLLEY("volley", "undead", "arrow", 6, 440, true, Volley::plan),
     SPIDER_CAVALRY("spider_cavalry", "odd", "saddle", 8, 400, false, SpiderCavalry::plan),
@@ -55,7 +56,20 @@ public enum PlayType {
     VILLAGE_WATCH("village_watch", "friends", "bell", false),
     HUDDLE("huddle", "friends", "white_wool", false),
     GUARD_DOG("guard_dog", "friends", "wolf_spawn_egg", false),
-    CAT_GUARD("cat_guard", "friends", "string", false);
+    CAT_GUARD("cat_guard", "friends", "string", false),
+    GET_AWAY("get_away", "friends", "leather", false),
+    WARY("wary", "friends", "carrot", false),
+    FUSE_EARS("fuse_ears", "friends", "gunpowder", false),
+    LOOKOUT("lookout", "animals", "spyglass", false),
+    TRUST("trust", "animals", "golden_carrot", false),
+    COME_TO_YOU("come_to_you", "animals", "shield", false),
+    CURIOUS("curious", "animals", "feather", false),
+    LOST_CHILD("lost_child", "animals", "lead", false),
+    PLAYTIME("playtime", "animals", "slime_ball", false),
+    SHELTER("shelter", "animals", "oak_leaves", false),
+    WATERHOLE("waterhole", "animals", "water_bucket", false),
+    GOODBYE("goodbye", "animals", "dandelion", false),
+    GOOD_NOSE("good_nose", "animals", "bone", false);
 
     public final String id;
     public final String group;

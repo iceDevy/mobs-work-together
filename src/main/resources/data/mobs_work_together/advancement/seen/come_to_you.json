@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/animals",
+  "display": {
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "mwt.play.come_to_you",
+      "fallback": "Save Me!"
+    },
+    "description": {
+      "translate": "mwt.play.come_to_you.text",
+      "fallback": "An animal that trusts you runs to you when something attacks it, and hides behind you."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

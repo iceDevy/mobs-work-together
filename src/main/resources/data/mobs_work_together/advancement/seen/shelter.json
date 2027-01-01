@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/animals",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_leaves"
+    },
+    "title": {
+      "translate": "mwt.play.shelter",
+      "fallback": "Rainy Day"
+    },
+    "description": {
+      "translate": "mwt.play.shelter.text",
+      "fallback": "When it rains the herd finds a dry place under trees or a roof and waits there."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

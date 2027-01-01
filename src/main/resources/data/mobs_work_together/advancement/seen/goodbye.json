@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/animals",
+  "display": {
+    "icon": {
+      "id": "minecraft:dandelion"
+    },
+    "title": {
+      "translate": "mwt.play.goodbye",
+      "fallback": "Goodbye"
+    },
+    "description": {
+      "translate": "mwt.play.goodbye.text",
+      "fallback": "When one of them was killed, the others come back to the place once it's quiet."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

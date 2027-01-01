@@ -248,6 +248,65 @@ public final class Show {
                 phantom.setPos(phantom.getX(), phantom.getY() + 12, phantom.getZ());
             }
             case CROSSFIRE -> add(cast, player, EntityTypes.BLAZE, 3, 10);
+            case ONE_BY_ONE -> add(cast, player, EntityTypes.CREEPER, 4, 13);
+            case GET_AWAY -> add(cast, player, EntityTypes.COW, 1, 4);
+            case WARY -> {
+                add(cast, player, EntityTypes.PIG, 2, 11);
+                cast.forEach(m -> Wild.of(level).fear((Animal) m, player));
+            }
+            case FUSE_EARS -> {
+                add(cast, player, EntityTypes.SHEEP, 4, 10);
+                ((net.minecraft.world.entity.monster.Creeper) spawn(player, EntityTypes.CREEPER, 13, 0)).ignite();
+            }
+            case LOOKOUT -> {
+                add(cast, player, EntityTypes.SHEEP, 5, 9);
+                spawn(player, EntityTypes.HUSK, 20, 0);
+            }
+            case TRUST -> {
+                add(cast, player, EntityTypes.COW, 2, 12);
+                Wild.of(level).minds.show(type, animals(cast), player);
+            }
+            case COME_TO_YOU -> {
+                add(cast, player, EntityTypes.PIG, 1, 11);
+                Wild.of(level).minds.show(type, animals(cast), player);
+                Mob wolf = spawn(player, EntityTypes.HUSK, 14, 0);
+                com.nicvxz.mobsworktogether.team.TeamManager.of(level).after(30, () -> Compat.hurt(level, cast.get(0), level.damageSources().mobAttack(wolf), 1));
+            }
+            case CURIOUS -> {
+                add(cast, player, EntityTypes.COW, 1, 9);
+                com.nicvxz.mobsworktogether.team.TeamManager.of(level).after(20, () -> Wild.of(level).minds.show(type, animals(cast), player));
+            }
+            case LOST_CHILD -> {
+                add(cast, player, EntityTypes.SHEEP, 1, 15);
+                ((net.minecraft.world.entity.AgeableMob) add(cast, player, EntityTypes.SHEEP, 1, 4)).setAge(-24000);
+                com.nicvxz.mobsworktogether.team.TeamManager.of(level).after(20, () -> Wild.of(level).minds.show(type, animals(cast), player));
+            }
+            case PLAYTIME -> {
+                add(cast, player, EntityTypes.PIG, 2, 8);
+                cast.forEach(m -> ((net.minecraft.world.entity.AgeableMob) m).setAge(-24000));
+                com.nicvxz.mobsworktogether.team.TeamManager.of(level).after(20, () -> Wild.of(level).minds.show(type, animals(cast), player));
+            }
+            case SHELTER -> {
+                if (!level.isRaining()) {
+                    return "Wait for rain first, and stand near trees or a roof.";
+                }
+                add(cast, player, EntityTypes.SHEEP, 4, 8);
+            }
+            case WATERHOLE -> {
+                add(cast, player, EntityTypes.COW, 4, 7);
+                com.nicvxz.mobsworktogether.team.TeamManager.of(level).after(20, () -> Wild.of(level).minds.show(type, animals(cast), player));
+                return null;
+            }
+            case GOODBYE -> {
+                add(cast, player, EntityTypes.COW, 5, 15);
+                com.nicvxz.mobsworktogether.team.TeamManager.of(level).after(20, () -> Wild.of(level).minds.show(type, animals(cast), player));
+            }
+            case GOOD_NOSE -> {
+                Mob dog = add(cast, player, EntityTypes.WOLF, 1, 3);
+                ((TamableAnimal) dog).tame(player);
+                net.minecraft.world.phys.Vec3 to = player.position().add(player.getViewVector(1).multiply(1, 0, 1).normalize().scale(40));
+                com.nicvxz.mobsworktogether.team.TeamManager.of(level).after(20, () -> Wild.of(level).minds.showWay((net.minecraft.world.entity.animal.wolf.Wolf) dog, player, to));
+            }
             case HERD_RUN -> add(cast, player, EntityTypes.COW, 6, 7);
             case ANGRY_PARENTS -> {
                 add(cast, player, EntityTypes.COW, 2, 8);
@@ -326,6 +385,12 @@ public final class Show {
                 tryPlan(manager, team, type, cast, tries + 1);
             }
         });
+    }
+
+    private static List<Animal> animals(List<Mob> cast) {
+        List<Animal> all = new ArrayList<>();
+        cast.forEach(m -> all.add((Animal) m));
+        return all;
     }
 
     private static boolean isHigh(ServerPlayer player) {

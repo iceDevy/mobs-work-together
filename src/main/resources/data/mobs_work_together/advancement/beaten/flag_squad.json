@@ -10,7 +10,7 @@
     },
     "description": {
       "translate": "mwt.beaten.flag_squad.text",
-      "fallback": "Defeat a flag bearer and keep the banner"
+      "fallback": "Defeat a clan boss and keep the banner"
     },
     "frame": "goal",
     "show_toast": true,

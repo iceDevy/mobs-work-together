@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
@@ -34,10 +35,15 @@ final class FlagSquad {
     private static final List<ResourceKey<BannerPattern>> EDGES = List.of(BannerPatterns.BORDER, BannerPatterns.CURLY_BORDER, BannerPatterns.TRIANGLE_TOP,
             BannerPatterns.STRIPE_TOP);
 
+    private static final List<String> BOSSES = List.of("Mordrak", "Gravok", "Vharos", "Skarn", "Ozgul", "Draxen", "Morvane", "Krul", "Tharnok", "Zevrak", "Malgrin", "Urgoth",
+            "Varkas", "Hexar", "Brakkus", "Nezroth", "Cragmaw", "Dreval", "Korvash", "Ruinok", "Sablok", "Velkar", "Grimvok", "Ashmar", "Yorgath", "Kazmir", "Obrax", "Torgal",
+            "Vexmor", "Duskar", "Rathgor", "Ulmaz");
+
     final Member leader;
     private final Team team;
-    private final int firstName;
-    private final int lastName;
+    private final int clan;
+    private final String kind;
+    private final String boss;
     private final DyeColor color;
     private final ItemStack banner;
     private final ServerBossEvent bar;
@@ -47,8 +53,9 @@ final class FlagSquad {
         this.team = team;
         this.leader = leader;
         RandomSource random = team.level.getRandom();
-        this.firstName = Lang.roll(random);
-        this.lastName = Lang.roll(random);
+        this.clan = Lang.roll(random);
+        this.kind = kind(leader.mob);
+        this.boss = BOSSES.get(random.nextInt(BOSSES.size()));
         DyeColor[] colors = {DyeColor.RED, DyeColor.ORANGE, DyeColor.YELLOW, DyeColor.LIME, DyeColor.GREEN, DyeColor.CYAN, DyeColor.LIGHT_BLUE,
                 DyeColor.BLUE, DyeColor.PURPLE, DyeColor.MAGENTA, DyeColor.PINK, DyeColor.BLACK};
         this.color = colors[random.nextInt(colors.length)];
@@ -56,7 +63,7 @@ final class FlagSquad {
         this.banner = Compat.banner(team.level, this.color,
                 List.of(SHAPES.get(random.nextInt(SHAPES.size())), EDGES.get(random.nextInt(EDGES.size())), SIGNS.get(random.nextInt(SIGNS.size()))),
                 List.of(DyeColor.values()[random.nextInt(DyeColor.values().length)], DyeColor.BLACK, second));
-        this.bar = Compat.bossBar(Component.literal("\u2691 ").append(this.name(team.player)), barColor(this.color));
+        this.bar = Compat.bossBar(Component.literal("\u2691 ").append(this.title(team.player)), barColor(this.color));
         this.bar.addPlayer(team.player);
         this.update();
     }
@@ -78,11 +85,25 @@ final class FlagSquad {
         return squad;
     }
 
-    private Component name(ServerPlayer reader) {
-        String l = Lang.of(reader);
-        String first = Lang.variant(l, "mwt.squad.first", this.firstName);
-        String last = Lang.variant(l, "mwt.squad.last", this.lastName);
-        return Component.literal(Lang.get(l, "mwt.squad.name", first, last));
+    private String clan(ServerPlayer reader) {
+        return Lang.variant(Lang.of(reader), "mwt.clan." + this.kind, this.clan);
+    }
+
+    Component title(ServerPlayer reader) {
+        return Component.literal(Lang.get(Lang.of(reader), "mwt.squad.name", this.boss, this.clan(reader)));
+    }
+
+    private static String kind(Mob mob) {
+        if (mob.getType() == EntityTypes.HUSK) {
+            return "sand";
+        }
+        if (mob.getType() == EntityTypes.DROWNED) {
+            return "sea";
+        }
+        if (mob.getType() == EntityTypes.STRAY) {
+            return "ice";
+        }
+        return mob instanceof Zombie ? "grave" : "bone";
     }
 
     void update() {
@@ -111,7 +132,7 @@ final class FlagSquad {
             ItemStack trophy = this.banner.copy();
             String l = Lang.of(captor);
             long day = this.team.level.getOverworldClockTime() / 24000 + 1;
-            Compat.label(trophy, Lang.get(l, "mwt.trophy", this.name(captor).getString()), Lang.get(l, "mwt.trophy.lore", captor.getScoreboardName(), day));
+            Compat.label(trophy, Lang.get(l, "mwt.trophy", this.clan(captor)), Lang.get(l, "mwt.trophy.lore", captor.getScoreboardName(), day, this.boss));
             Compat.drop(this.team.level, mob, trophy);
         }
     }

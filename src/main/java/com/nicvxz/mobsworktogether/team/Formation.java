@@ -26,6 +26,8 @@ public final class Formation {
     private double turn;
     private long pincerSince = -1;
     private Vec3 surroundedIn = Vec3.ZERO;
+    private Member bomb;
+    private long bombUntil;
 
     Formation(Team team) {
         this.team = team;
@@ -43,7 +45,8 @@ public final class Formation {
                 && Math.abs(m.mob.getY() - player.getY()) < 5 && m.mob.distanceToSqr(player) < FAR * FAR);
         List<Member> archers = this.team.free(m -> m.role == Role.ARCHER && m.mob.getTarget() == player);
         this.archers(archers, !fighters.isEmpty());
-        this.bombers(fighters.size());
+        boolean turns = this.takeTurns();
+        this.bombers(fighters.size(), turns);
         if (this.team.isPenned()) {
             for (Member m : fighters) {
                 m.clearOrder();
@@ -279,13 +282,64 @@ public final class Formation {
         return true;
     }
 
-    private void bombers(int fighters) {
+    private boolean takeTurns() {
+        List<Member> all = Config.on(PlayType.ONE_BY_ONE) && !this.team.isPenned() ? this.team.byDistance(m -> m.mob instanceof Creeper && Team.obeys(m.mob)) : List.of();
+        if (all.size() < 2) {
+            this.bomb = null;
+            return false;
+        }
+        ServerPlayer player = this.team.player;
+        long now = this.team.now();
+        Member old = this.bomb;
+        if (old == null || !all.contains(old) || now >= this.bombUntil && !Team.isLit(old.mob)) {
+            if (old != null) {
+                old.passUntil = now + 200;
+            }
+            this.bomb = all.stream().filter(m -> m.play != null || Team.isLit(m.mob)).findFirst()
+                    .orElseGet(() -> all.stream().filter(m -> now >= m.passUntil).findFirst().orElse(all.get(0)));
+            this.bombUntil = now + 320;
+        } else if (!Team.isLit(old.mob) && old.play == null && old.distanceTo(player) > 6 && all.get(0) != old && all.get(0).distanceTo(player) < 4) {
+            this.bomb = all.get(0);
+            this.bombUntil = now + 320;
+        }
+        double base = angle(player, this.bomb.mob);
+        boolean[] taken = new boolean[6];
+        boolean held = false;
+        for (Member m : this.team.free(m -> m != this.bomb && m.mob instanceof Creeper && !Team.isLit(m.mob) && Team.obeys(m.mob))) {
+            double distance = m.distanceTo(player);
+            if (distance > 17 || now < m.fleesUntil) {
+                continue;
+            }
+            int best = -1;
+            double least = 9;
+            for (int i = 0; i < taken.length; i++) {
+                double off = Math.abs(turn(angle(player, m.mob), base + Math.toRadians(51.4) * (i + 1)));
+                if (!taken[i] && off < least) {
+                    least = off;
+                    best = i;
+                }
+            }
+            if (best < 0) {
+                break;
+            }
+            taken[best] = true;
+            held = true;
+            m.waitsUntil = 0;
+            m.order(spot(player.position(), base + Math.toRadians(51.4) * (best + 1), 11), distance < 8 ? 1.35 : 1, 1, 16);
+        }
+        if (held && this.bomb.distanceTo(player) < 14) {
+            Playbook.seen(player, PlayType.ONE_BY_ONE);
+        }
+        return true;
+    }
+
+    private void bombers(int fighters, boolean turns) {
         if (!Config.on(PlayType.BOMB_ESCORT) || this.team.isPenned()) {
             return;
         }
         ServerPlayer player = this.team.player;
         long now = this.team.now();
-        for (Member m : this.team.free(m -> m.mob instanceof Creeper && !Team.isLit(m.mob) && Team.obeys(m.mob))) {
+        for (Member m : this.team.free(m -> m.mob instanceof Creeper && !Team.isLit(m.mob) && Team.obeys(m.mob) && (!turns || m == this.bomb))) {
             double distance = m.distanceTo(player);
             if (distance > 16 || distance < 5 || fighters < 2) {
                 continue;
@@ -301,6 +355,14 @@ public final class Formation {
     }
 
     void scatter() {
+        if (Config.on(PlayType.ONE_BY_ONE)) {
+            for (Member c : this.team.byDistance(m -> m.mob instanceof Creeper && Team.isLit(m.mob))) {
+                double wide = Fuse.blast((Creeper) c.mob) + 1;
+                for (Member m : this.team.free(m -> m != c && m.mob instanceof Creeper && !Team.isLit(m.mob) && m.mob.distanceToSqr(c.mob) < wide * wide)) {
+                    Fuse.sendAway(m, (Creeper) c.mob);
+                }
+            }
+        }
         if (!Config.on(PlayType.SCATTER)) {
             return;
         }

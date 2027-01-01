@@ -14,7 +14,7 @@ public final class Voice {
         make(mob, 1.4F);
     }
 
-    static void mutter(Mob mob) {
+    public static void mutter(Mob mob) {
         make(mob, 0.7F);
     }
 

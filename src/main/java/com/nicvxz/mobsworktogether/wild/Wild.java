@@ -25,6 +25,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
@@ -35,30 +36,38 @@ import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class Wild {
     private static final Map<ServerLevel, Wild> ALL = new IdentityHashMap<>();
 
     private final ServerLevel level;
-    private final TeamManager manager;
-    private final Map<Mob, Errand> errands = new LinkedHashMap<>();
+    final TeamManager manager;
+    public final Minds minds;
+    final Map<Mob, Errand> errands = new LinkedHashMap<>();
     private final Map<UUID, Long> waiting = new HashMap<>();
+    final Map<Animal, Fear> fears = new LinkedHashMap<>();
     private long nextAlarm;
     private long nextBang;
     private UUID alarmAbout;
     private long alarmAt;
 
+    record Fear(UUID of, long until) {}
+
     private Wild(ServerLevel level) {
         this.level = level;
         this.manager = TeamManager.of(level);
+        this.minds = new Minds(this, level);
     }
 
     public static Wild of(ServerLevel level) {
@@ -71,6 +80,8 @@ public final class Wild {
                 e.finish();
             }
             w.errands.clear();
+            w.fears.clear();
+            w.minds.clear();
         }
         ALL.clear();
     }
@@ -94,8 +105,15 @@ public final class Wild {
                 continue;
             }
             long t = now + player.getId();
+            this.minds.tick(player, t);
             if (t % 10 == 0 && Config.on(PlayType.WOLF_PACK)) {
                 this.dogs(player);
+            }
+            if (t % 4 == 1 && Config.on(PlayType.FUSE_EARS)) {
+                this.hearFuses(player);
+            }
+            if (t % 10 == 4 && !this.fears.isEmpty()) {
+                this.keepAway(player, now);
             }
             if (t % 20 == 5 && Config.on(PlayType.VILLAGE_WATCH) && now >= this.nextAlarm) {
                 this.watch(player);
@@ -114,11 +132,13 @@ public final class Wild {
             }
         }
         if (now % 1200 == 0) {
+            this.minds.forget();
             this.waiting.values().removeIf(until -> until < now);
+            this.fears.entrySet().removeIf(e -> e.getValue().until < now || e.getKey().isRemoved());
         }
     }
 
-    private void send(Errand e) {
+    void send(Errand e) {
         Errand old = this.errands.remove(e.mob);
         if (old != null) {
             old.finish();
@@ -127,7 +147,7 @@ public final class Wild {
         e.begin();
     }
 
-    private Errand errand(Mob mob, int ticks, double speed, double reach) {
+    Errand errand(Mob mob, int ticks, double speed, double reach) {
         Errand e = new Errand(mob, this.manager, ticks);
         e.speed = speed;
         e.reach = reach;
@@ -135,7 +155,7 @@ public final class Wild {
     }
 
     public void hurt(LivingEntity victim, DamageSource source) {
-        if (victim instanceof Animal animal && source.getEntity() instanceof LivingEntity attacker && attacker != victim && !(victim instanceof NeutralMob)
+        if (victim instanceof Animal animal && source.getEntity() instanceof LivingEntity attacker && attacker != victim && !(victim instanceof NeutralMob) && !(victim instanceof Enemy)
                 && !isPet(animal)) {
             this.manager.after(0, () -> this.react(animal, attacker));
         }
@@ -151,12 +171,161 @@ public final class Wild {
         if (animal.isBaby() && Config.on(PlayType.ANGRY_PARENTS) && !(player != null && (player.isCreative() || player.isSpectator()))) {
             this.defend(animal, attacker, herd, player);
         }
-        if (Config.on(PlayType.HERD_RUN)) {
-            this.runTogether(animal, attacker.position(), herd, player);
+        if (player != null) {
+            this.minds.betrayed(animal, player);
+        }
+        boolean safe = player != null && (player.isCreative() || player.isSpectator());
+        if (Config.on(PlayType.WARY) && player != null && !safe) {
+            for (Animal a : herd) {
+                this.fear(a, player);
+            }
+        }
+        if (!animal.isDeadOrDying() && this.minds.runToFriend(animal, attacker)) {
+            herd.remove(animal);
+        }
+        if (Config.on(PlayType.HERD_RUN) && this.runTogether(animal, attacker.position(), herd, player, attacker)) {
+            return;
+        }
+        if (Config.on(PlayType.GET_AWAY) && !animal.isDeadOrDying() && herd.contains(animal)) {
+            Errand busy = this.errands.get(animal);
+            if ((busy == null || !busy.flight && busy.follow == null) && this.flee(animal, attacker.position(), attacker, 4, true) && player != null) {
+                Playbook.seen(player, PlayType.GET_AWAY);
+            }
         }
     }
 
-    private static boolean isPet(Animal a) {
+    public void fear(Animal a, ServerPlayer player) {
+        if (this.fears.size() < 200) {
+            this.fears.put(a, new Fear(player.getUUID(), this.level.getGameTime() + 2400));
+        }
+    }
+
+    private void keepAway(ServerPlayer player, long now) {
+        double near = player.isShiftKeyDown() ? 3.5 : 8;
+        int n = 0;
+        for (Map.Entry<Animal, Fear> e : new ArrayList<>(this.fears.entrySet())) {
+            Animal a = e.getKey();
+            if (!e.getValue().of.equals(player.getUUID()) || a.distanceToSqr(player) > near * near) {
+                continue;
+            }
+            if (!Config.on(PlayType.WARY) || !a.isAlive() || a.isRemoved() || e.getValue().until < now || player.isCreative() || isPet(a) || a.isLeashed()
+                    || a.isFood(player.getMainHandItem()) || a.isFood(player.getOffhandItem())) {
+                this.fears.remove(a);
+                continue;
+            }
+            Errand busy = this.errands.get(a);
+            if (busy != null && (busy.flight || busy.follow != null) || a.isPassenger() || a.isVehicle() || !a.getSensing().hasLineOfSight(player)) {
+                continue;
+            }
+            if (!this.flee(a, player.position(), player, 1, false)) {
+                this.fears.remove(a);
+                continue;
+            }
+            Playbook.seen(player, PlayType.WARY);
+            if (++n >= 6) {
+                return;
+            }
+        }
+    }
+
+    private void hearFuses(ServerPlayer player) {
+        for (Creeper c : this.level.getEntitiesOfClass(Creeper.class, player.getBoundingBox().inflate(20, 8, 20), c -> c.isAlive() && (c.getSwellDir() > 0 || c.isIgnited()))) {
+            int n = 0;
+            for (Mob m : this.level.getEntitiesOfClass(Mob.class, c.getBoundingBox().inflate(7, 4, 7), this::minds)) {
+                Errand busy = this.errands.get(m);
+                if (busy != null && (busy.flight || busy.follow != null)) {
+                    continue;
+                }
+                if (this.flee(m, c.position(), null, 0, true)) {
+                    Playbook.seen(player, PlayType.FUSE_EARS);
+                }
+                if (++n >= 12) {
+                    break;
+                }
+            }
+        }
+    }
+
+    private boolean minds(Mob m) {
+        if (!m.isAlive() || m.isNoAi() || m.isPassenger() || m.isVehicle() || m.isLeashed() || m instanceof NeutralMob || m instanceof Enemy) {
+            return false;
+        }
+        return m instanceof Animal a ? !isPet(a) : m instanceof Villager v && !v.isSleeping() && !v.isTrading();
+    }
+
+    double speed(Mob m, double wanted) {
+        return Math.max(0.5, Math.min(2.2, wanted / Math.max(0.05, m.getAttributeValue(Attributes.MOVEMENT_SPEED))));
+    }
+
+    private static double pace(Mob m, boolean fast) {
+        return Math.max(0.5, Math.min(2.2, (fast ? 0.36 : 0.31) / Math.max(0.05, m.getAttributeValue(Attributes.MOVEMENT_SPEED))));
+    }
+
+    boolean flee(Mob m, Vec3 from, LivingEntity threat, int legs, boolean fast) {
+        Vec3 to = this.wayOut(m, from);
+        if (to == null) {
+            return false;
+        }
+        Errand e = this.errand(m, 60, pace(m, fast), 1.5);
+        e.flight = true;
+        e.to = to;
+        e.arrive = () -> {};
+        Vec3 start = m.position();
+        e.over = () -> {
+            if (m.distanceToSqr(start) < 2.5 * 2.5) {
+                this.fears.remove(m);
+            } else if (legs > 0 && threat != null) {
+                this.manager.after(1, () -> {
+                    if (m.isAlive() && !m.isRemoved() && threat.isAlive() && m.level() == this.level && threat.level() == this.level && !this.errands.containsKey(m)
+                            && !m.isLeashed() && !m.isPassenger() && m.distanceToSqr(threat) < 12 * 12 && m.getSensing().hasLineOfSight(threat)) {
+                        this.flee(m, threat.position(), threat, legs - 1, legs > 2);
+                    }
+                });
+            }
+        };
+        this.send(e);
+        return true;
+    }
+
+    private Vec3 wayOut(Mob m, Vec3 from) {
+        Vec3 away = m.position().subtract(from).multiply(1, 0, 1);
+        double base = away.lengthSqr() < 0.01 ? m.getRandom().nextDouble() * Math.PI * 2 : Math.atan2(away.z, away.x);
+        Vec3 best = null;
+        double most = -1000;
+        for (int i = 0; i < 11; i++) {
+            double turn = (i + 1) / 2 * (i % 2 == 0 ? 0.34 : -0.34);
+            double far = 9 + m.getRandom().nextInt(4);
+            Vec3 at = this.ground(m, m.getX() + Math.cos(base + turn) * far, m.getZ() + Math.sin(base + turn) * far);
+            if (at == null) {
+                continue;
+            }
+            double score = Math.sqrt(at.distanceToSqr(from)) - Math.abs(turn) * 2.5 + m.getRandom().nextDouble() * 3;
+            if (this.level.clip(new ClipContext(from.add(0, 1.6, 0), at.add(0, m.getEyeHeight(), 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, m)).getType() != HitResult.Type.MISS) {
+                score += 5;
+            }
+            if (score > most) {
+                most = score;
+                best = at;
+            }
+        }
+        return best;
+    }
+
+    Vec3 ground(Mob m, double x, double z) {
+        BlockPos p = BlockPos.containing(x, m.getY() + 3, z);
+        if (!this.level.isLoaded(p)) {
+            return null;
+        }
+        for (int i = 0; i < 7; i++) {
+            if (Compat.isWalkable(m, p)) {
+                return Vec3.atBottomCenterOf(p);
+            }
+            p = p.below();
+        }
+        return null;
+    }
+
+    static boolean isPet(Animal a) {
         return a instanceof TamableAnimal t && t.isTame() || a instanceof AbstractHorse h && h.isTamed();
     }
 
@@ -171,7 +340,7 @@ public final class Wild {
 
     private void scare(Vec3 at) {
         List<Animal> all = this.level.getEntitiesOfClass(Animal.class, new AABB(at, at).inflate(16, 8, 16),
-                a -> a.isAlive() && !a.isNoAi() && !a.isPassenger() && !a.isVehicle() && !(a instanceof NeutralMob) && !isPet(a) && !a.isLeashed());
+                a -> a.isAlive() && !a.isNoAi() && !a.isPassenger() && !a.isVehicle() && !(a instanceof NeutralMob) && !(a instanceof Enemy) && !isPet(a) && !a.isLeashed());
         while (!all.isEmpty()) {
             Animal first = all.get(0);
             List<Animal> herd = new ArrayList<>();
@@ -181,17 +350,17 @@ public final class Wild {
                 }
             }
             all.removeAll(herd);
-            this.runTogether(first, at, herd, this.level.getNearestPlayer(first, 32) instanceof ServerPlayer p ? p : null);
+            this.runTogether(first, at, herd, this.level.getNearestPlayer(first, 32) instanceof ServerPlayer p ? p : null, null);
         }
     }
 
-    private void runTogether(Animal victim, Vec3 from, List<Animal> herd, ServerPlayer player) {
+    boolean runTogether(Animal victim, Vec3 from, List<Animal> herd, ServerPlayer player, LivingEntity threat) {
         herd.removeIf(a -> {
             Errand e = this.errands.get(a);
             return e != null && (e.follow != null || e.until - this.level.getGameTime() > 45);
         });
         if (herd.size() < 3) {
-            return;
+            return false;
         }
         Vec3 middle = Vec3.ZERO;
         for (Animal a : herd) {
@@ -203,20 +372,34 @@ public final class Wild {
             way = victim.position().subtract(from).multiply(1, 0, 1);
         }
         way = way.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : way.normalize();
+        Vec3 out = this.wayOut(victim, from);
+        if (out != null) {
+            Vec3 better = out.subtract(victim.position()).multiply(1, 0, 1);
+            way = better.lengthSqr() < 1 ? way : better.normalize();
+        }
         int n = 0;
         for (Animal a : herd) {
             if (n++ >= 16) {
                 break;
             }
-            Errand e = this.errand(a, 75 + this.level.getRandom().nextInt(20), 1.55, 2);
+            Errand e = this.errand(a, 75 + this.level.getRandom().nextInt(20), pace(a, true), 2);
+            e.flight = true;
             Vec3 place = middle.add(a.position().subtract(middle).multiply(0.75, 0, 0.75));
             e.to = new Vec3(place.x + way.x * 13, a.getY(), place.z + way.z * 13);
             e.arrive = () -> {};
+            if (threat != null && Config.on(PlayType.GET_AWAY)) {
+                e.over = () -> this.manager.after(1, () -> {
+                    if (a.isAlive() && !a.isRemoved() && threat.isAlive() && a.level() == threat.level() && !this.errands.containsKey(a) && a.distanceToSqr(threat) < 11 * 11) {
+                        this.flee(a, threat.position(), threat, 2, false);
+                    }
+                });
+            }
             this.send(e);
         }
         if (player != null) {
             Playbook.seen(player, PlayType.HERD_RUN);
         }
+        return true;
     }
 
     private void defend(Animal baby, LivingEntity attacker, List<Animal> herd, ServerPlayer player) {
@@ -398,7 +581,7 @@ public final class Wild {
     }
 
     private boolean mayHuddle(Animal a, ServerPlayer player) {
-        return a.isAlive() && !a.isNoAi() && a.onGround() && !(a instanceof NeutralMob) && !(a instanceof TamableAnimal) && !isPet(a) && !a.isPassenger() && !a.isVehicle()
+        return a.isAlive() && !a.isNoAi() && a.onGround() && this.minds.rested(a, PlayType.LOOKOUT) && !(a instanceof NeutralMob) && !(a instanceof TamableAnimal) && !isPet(a) && !a.isPassenger() && !a.isVehicle()
                 && !a.isLeashed() && !a.isInLove() && !this.errands.containsKey(a) && !a.isFood(player.getMainHandItem()) && !a.isFood(player.getOffhandItem());
     }
 
@@ -433,6 +616,7 @@ public final class Wild {
     private void rest(Animal a, Vec3 at) {
         Errand e = this.errand(a, 420 + this.level.getRandom().nextInt(60), 0.9, 0.8);
         e.to = at;
+        e.idle = true;
         this.send(e);
     }
 

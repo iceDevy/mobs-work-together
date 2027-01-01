@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/friends",
+  "display": {
+    "icon": {
+      "id": "minecraft:carrot"
+    },
+    "title": {
+      "translate": "mwt.play.wary",
+      "fallback": "I Remember You"
+    },
+    "description": {
+      "translate": "mwt.play.wary.text",
+      "fallback": "Animals that saw you hit one of them keep their distance for a while. Sneak up, or bring food and all is forgiven."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

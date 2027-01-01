@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:hay_block"
+    },
+    "title": {
+      "translate": "mwt.group.animals",
+      "fallback": "Wild Minds"
+    },
+    "description": {
+      "translate": "mwt.group.animals.text",
+      "fallback": "See everything animals do on their own"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

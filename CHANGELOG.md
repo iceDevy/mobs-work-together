@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.2.0
+
+- Creepers don't blow each other up: one goes, the others wait at a safe distance for their turn.
+- Animals remember who fed them: they greet you, and run to you when something attacks them.
+- Herds have a lookout, drink, shelter from rain, fetch lost babies and come back to where one of them died. Young ones play tag.
+- Animals get curious when you stand still. Your dog leads you back to where you died.
+- Hurt animals run away from you, behind cover, and on again if you chase them.
+- Animals that saw you hit one of them keep away for two minutes, unless you sneak or hold their food.
+- Animals and villagers run from a hissing creeper.
+- New clan names for every kind of undead, and every clan has a boss with a name.
+
 ## 2.1.0
 
 - Playing dead looks like a real kill now and starts the moment a mob is hit. Skeletons, spiders and creepers do it too.

@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "AbstractSkeletonMixin",
+    "AnimalMixin",
     "BlazeInvoker",
     "BrainMixin",
     "BuiltInPackSourceMixin",
@@ -17,7 +18,8 @@
     "PlayerAdvancementsMixin",
     "RavagerAccessor",
     "ServerLevelMixin",
-    "ServerPlayerMixin"
+    "ServerPlayerMixin",
+    "SwellGoalMixin"
   ],
   "injectors": {
     "defaultRequire": 1

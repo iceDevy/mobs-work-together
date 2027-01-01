@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/animals",
+  "display": {
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": {
+      "translate": "mwt.play.curious",
+      "fallback": "Who Are You?"
+    },
+    "description": {
+      "translate": "mwt.play.curious.text",
+      "fallback": "Stand still for a bit. Something gets curious, comes closer step by step and sniffs you. Move too fast and it's gone."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

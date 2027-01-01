@@ -22,6 +22,8 @@ public final class Member {
     long nextStepBack;
     long waitsUntil;
     long fleesUntil;
+    long fuseAt = -1000;
+    long passUntil;
     private final TeamGoal goal;
     private Vec3 goTo;
     private double speed;

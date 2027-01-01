@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/animals",
+  "display": {
+    "icon": {
+      "id": "minecraft:lead"
+    },
+    "title": {
+      "translate": "mwt.play.lost_child",
+      "fallback": "Where's My Mom?"
+    },
+    "description": {
+      "translate": "mwt.play.lost_child.text",
+      "fallback": "A lost baby cries for its parents. One of them goes to get it and walks it home."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
