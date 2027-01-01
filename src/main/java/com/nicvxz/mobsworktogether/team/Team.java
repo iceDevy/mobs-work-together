@@ -3,6 +3,7 @@ package com.nicvxz.mobsworktogether.team;
 import com.nicvxz.mobsworktogether.Compat;
 import com.nicvxz.mobsworktogether.Config;
 import com.nicvxz.mobsworktogether.play.Play;
+import com.nicvxz.mobsworktogether.play.PlayDead;
 import com.nicvxz.mobsworktogether.play.PlayType;
 import com.nicvxz.mobsworktogether.play.Show;
 import com.nicvxz.mobsworktogether.play.WebTrap;
@@ -58,6 +59,7 @@ public final class Team {
     private long flagAgainAt;
     private long rushUntil;
     private long nextDodgeAt;
+    private long nextTrickAt;
     long surroundedAt = -1000;
     FlagSquad flag;
     private boolean flagless;
@@ -470,15 +472,17 @@ public final class Team {
 
     private void pickPlay() {
         boolean bigRuns = false;
+        boolean tricked = this.now() < this.nextTrickAt;
         int small = 0;
         for (Play p : this.plays) {
             bigRuns |= p.type.big;
+            tricked |= p.type.isTrick();
             small += p.type.big ? 0 : 1;
         }
         long now = this.now();
         List<PlayType> options = new ArrayList<>();
         for (PlayType t : PlayType.values()) {
-            if (t.isPlanned() && t.weight > 0 && Config.on(t) && this.readyAt.getOrDefault(t, 0L) <= now && !(t.big ? bigRuns : small >= 2)) {
+            if (t.isPlanned() && t.weight > 0 && Config.on(t) && this.readyAt.getOrDefault(t, 0L) <= now && !(tricked && t.isTrick()) && !(t.big ? bigRuns : small >= 2)) {
                 options.add(t);
             }
         }
@@ -508,6 +512,9 @@ public final class Team {
     }
 
     public void playEnded(Play p) {
+        if (p.type.isTrick()) {
+            this.nextTrickAt = this.now() + (long) ((140 + this.level.getRandom().nextInt(120)) * Config.intensity.breaks);
+        }
         if (p.type.big) {
             Difficulty d = this.level.getDifficulty();
             double rest = d == Difficulty.HARD ? 80 : d == Difficulty.NORMAL ? 140 : 240;
@@ -533,6 +540,20 @@ public final class Team {
         }
         if (m.play != null) {
             m.play.hurt(m, source, amount);
+        } else if (source.getEntity() == this.player && m.mob.isAlive()) {
+            this.playDead(m);
+        }
+    }
+
+    private void playDead(Member m) {
+        PlayType type = PlayType.PLAY_DEAD;
+        if (!Config.on(type) || this.readyAt.getOrDefault(type, 0L) > this.now() || this.plays.stream().anyMatch(p -> p.type == type)
+                || this.level.getRandom().nextFloat() > 0.22F * Habits.luck(this.player, type) * (Playbook.hasSeen(this.player, type) ? 1 : 1.6F)) {
+            return;
+        }
+        Play p = PlayDead.of(m);
+        if (p != null) {
+            this.start(p);
         }
     }
 

@@ -116,6 +116,13 @@ public abstract class Play {
         this.cast.add(m);
     }
 
+    protected void letGo(Member m) {
+        m.ownWill = true;
+        if (m.mob.getTarget() == null && this.player() != null) {
+            m.mob.setTarget(this.player());
+        }
+    }
+
     protected void release(Member m) {
         this.cast.remove(m);
         if (m.play == this) {
@@ -209,6 +216,19 @@ public abstract class Play {
         double dx = a.x - b.x;
         double dz = a.z - b.z;
         return dx * dx + dz * dz;
+    }
+
+    protected static boolean watches(ServerPlayer player, Vec3 at, double least) {
+        Vec3 look = player.getViewVector(1).multiply(1, 0, 1);
+        return look.lengthSqr() < 1e-4 || look.normalize().dot(flatDirection(player.position(), at)) > least;
+    }
+
+    protected static boolean swung(ServerPlayer player) {
+        //#if MC >= 260300
+        return player.isSwinging();
+        //#else
+        //$$ return player.swinging;
+        //#endif
     }
 
     protected static Vec3 flatDirection(Vec3 from, Vec3 to) {

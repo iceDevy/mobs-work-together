@@ -85,7 +85,10 @@ public final class FiringLine extends Play {
         } else if (this.ready > 36 && this.shot < this.line.size()) {
             if ((this.ready - 37) % 7 == 0) {
                 Member m = this.line.get(this.shot++);
-                if (m.sees(player) && !Formation.friendInTheWay(m.mob, m.mob.getEyePosition(), player, 0.1)) {
+                if (m.mob.getTarget() == null) {
+                    m.mob.setTarget(player);
+                }
+                if (m.mob.getTarget() != null && m.sees(player) && !Formation.friendInTheWay(m.mob, m.mob.getEyePosition(), player, 0.1)) {
                     ((Pillager) m.mob).performRangedAttack(player, 1);
                 }
             }

@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/criss_cross",
+  "display": {
+    "icon": {
+      "id": "minecraft:lead"
+    },
+    "title": {
+      "translate": "mwt.beaten.criss_cross",
+      "fallback": "Found It"
+    },
+    "description": {
+      "translate": "mwt.beaten.criss_cross.text",
+      "fallback": "Hit one of them while they swap"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

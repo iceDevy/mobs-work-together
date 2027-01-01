@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/overhead",
+  "display": {
+    "icon": {
+      "id": "minecraft:string"
+    },
+    "title": {
+      "translate": "mwt.beaten.overhead",
+      "fallback": "Caught in the Air"
+    },
+    "description": {
+      "translate": "mwt.beaten.overhead.text",
+      "fallback": "Hit it before it bites you from behind"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

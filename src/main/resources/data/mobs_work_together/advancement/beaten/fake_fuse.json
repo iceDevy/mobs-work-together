@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/fake_fuse",
+  "display": {
+    "icon": {
+      "id": "minecraft:flint_and_steel"
+    },
+    "title": {
+      "translate": "mwt.beaten.fake_fuse",
+      "fallback": "Joke's Over"
+    },
+    "description": {
+      "translate": "mwt.beaten.fake_fuse.text",
+      "fallback": "Hit a creeper while it is fooling around"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

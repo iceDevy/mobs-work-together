@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/feint",
+  "display": {
+    "icon": {
+      "id": "minecraft:wooden_sword"
+    },
+    "title": {
+      "translate": "mwt.beaten.feint",
+      "fallback": "Not Falling for It"
+    },
+    "description": {
+      "translate": "mwt.beaten.feint.text",
+      "fallback": "Do not react to two fake swings, or hit it while it tries"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -15,7 +15,7 @@ public enum PlayType {
     GUARD_BREAK("guard_break", "basics", "shield", 8, 360, false, GuardBreak::plan),
     HIGH_GROUND("high_ground", "basics", "scaffolding", 5, 500, false, HighGround::plan),
     GRUDGE("grudge", "undead", "player_head", true),
-    PLAY_DEAD("play_dead", "undead", "bone", 7, 500, false, PlayDead::plan),
+    PLAY_DEAD("play_dead", "tricks", "bone", 0, 360, false, PlayDead::plan),
     DOOR_KNOCK("door_knock", "undead", "oak_door", 9, 900, true, DoorKnock::plan),
     FLAG_SQUAD("flag_squad", "undead", "white_banner", true),
     DEAD_LADDER("dead_ladder", "undead", "ladder", 10, 300, true, DeadLadder::plan),
@@ -34,6 +34,16 @@ public enum PlayType {
     UNDERTOW("undertow", "odd", "nautilus_shell", 10, 400, false, Undertow::plan),
     DIVE_BOMB("dive_bomb", "odd", "phantom_membrane", 9, 300, true, DiveBomb::plan),
     CROSSFIRE("crossfire", "odd", "blaze_rod", 8, 240, true, Crossfire::plan),
+    FEINT("feint", "tricks", "wooden_sword", 8, 300, false, Feint::plan),
+    ANKLE_BREAKER("ankle_breaker", "tricks", "leather_boots", 8, 320, false, AnkleBreaker::plan),
+    CRISS_CROSS("criss_cross", "tricks", "lead", 7, 360, false, CrissCross::plan),
+    FAKE_RETREAT("fake_retreat", "tricks", "carrot_on_a_stick", 7, 700, true, FakeRetreat::plan),
+    GIVE_UP("give_up", "tricks", "white_dye", 5, 700, true, GiveUp::plan),
+    FAKE_FUSE("fake_fuse", "tricks", "flint_and_steel", 8, 400, false, FakeFuse::plan),
+    FAKE_SHOT("fake_shot", "tricks", "arrow", 7, 320, false, FakeShot::plan),
+    FAKE_STEPS("fake_steps", "tricks", "echo_shard", 6, 600, false, FakeSteps::plan),
+    OVERHEAD("overhead", "tricks", "string", 8, 320, false, Overhead::plan),
+    PEEKABOO("peekaboo", "tricks", "oak_leaves", 6, 460, false, Peekaboo::plan),
     RAM("ram", "raid", "goat_horn", 10, 260, true, Ram::plan),
     BODYGUARD("bodyguard", "raid", "iron_axe", 8, 400, false, Bodyguard::plan),
     FIRING_LINE("firing_line", "raid", "crossbow", 9, 360, true, FiringLine::plan),
@@ -84,6 +94,10 @@ public enum PlayType {
 
     public boolean isPlanned() {
         return this.plan != null;
+    }
+
+    public boolean isTrick() {
+        return this.group.equals("tricks");
     }
 
     public boolean isWild() {

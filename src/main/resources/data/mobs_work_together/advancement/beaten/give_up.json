@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/give_up",
+  "display": {
+    "icon": {
+      "id": "minecraft:white_dye"
+    },
+    "title": {
+      "translate": "mwt.beaten.give_up",
+      "fallback": "I Saw That"
+    },
+    "description": {
+      "translate": "mwt.beaten.give_up.text",
+      "fallback": "Keep your eyes on them until they drop the act"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

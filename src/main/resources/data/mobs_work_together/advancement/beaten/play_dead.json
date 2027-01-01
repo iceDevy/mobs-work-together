@@ -10,7 +10,7 @@
     },
     "description": {
       "translate": "mwt.beaten.play_dead.text",
-      "fallback": "Hit a zombie that only plays dead, or defeat it when it gets up"
+      "fallback": "Hit a mob that only plays dead, or defeat it when it gets up"
     },
     "frame": "goal",
     "show_toast": true,

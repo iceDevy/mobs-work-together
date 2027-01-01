@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/tricks",
+  "display": {
+    "icon": {
+      "id": "minecraft:carrot_on_a_stick"
+    },
+    "title": {
+      "translate": "mwt.play.fake_retreat",
+      "fallback": "Follow Me"
+    },
+    "description": {
+      "translate": "mwt.play.fake_retreat.text",
+      "fallback": "It runs off so you come after it. Its friends wait on both sides."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

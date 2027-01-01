@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/tricks",
+  "display": {
+    "icon": {
+      "id": "minecraft:arrow"
+    },
+    "title": {
+      "translate": "mwt.play.fake_shot",
+      "fallback": "Empty Threat"
+    },
+    "description": {
+      "translate": "mwt.play.fake_shot.text",
+      "fallback": "A skeleton draws its bow and lets go of nothing. It wants your shield down."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

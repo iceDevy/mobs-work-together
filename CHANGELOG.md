@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0
+
+- Playing dead looks like a real kill now and starts the moment a mob is hit. Skeletons, spiders and creepers do it too.
+- 10 new tricks: fake swings, ankle breakers, swapping sides, fake retreats, giving up, fake fuses, empty bows, steps behind you, jumping over you and hiding.
+- Tricks take turns, so mobs still attack in between.
+- Fixed a crash on 1.20.1 when pillagers lost their target right before they shot.
+
 ## 2.0.1
 
 - Fixed a crash ("Ticking entity") when a mob died in the middle of its own hit, for example on Thorns armor. Same for animals that got hurt while busy.

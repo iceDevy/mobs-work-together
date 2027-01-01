@@ -29,7 +29,8 @@ public final class Show {
     private static final String CAST = "mwt_show";
     private static final List<PlayType> ANYWHERE = List.of(PlayType.FLAG_SQUAD, PlayType.BABY_TOSS, PlayType.BOMB_ESCORT, PlayType.VOLLEY, PlayType.SPIDER_CAVALRY,
             PlayType.SPECIAL_DELIVERY, PlayType.WITCH_DOCTOR, PlayType.SLIME_MERGE, PlayType.DIVE_BOMB, PlayType.CROSSFIRE,
-            PlayType.PLAY_DEAD, PlayType.RAM, PlayType.BODYGUARD, PlayType.FIRING_LINE, PlayType.DODGE);
+            PlayType.PLAY_DEAD, PlayType.FEINT, PlayType.ANKLE_BREAKER, PlayType.CRISS_CROSS, PlayType.FAKE_RETREAT, PlayType.GIVE_UP, PlayType.FAKE_FUSE, PlayType.FAKE_SHOT,
+            PlayType.FAKE_STEPS, PlayType.OVERHEAD, PlayType.RAM, PlayType.BODYGUARD, PlayType.FIRING_LINE, PlayType.DODGE);
     private static PlayType last;
 
     private Show() {}
@@ -112,8 +113,25 @@ public final class Show {
                 Grudge.take(player, rival);
             }
             case PLAY_DEAD -> {
-                add(cast, player, EntityTypes.ZOMBIE, 2, 7);
-                cast.get(0).setHealth(8);
+                add(cast, player, EntityTypes.ZOMBIE, 1, 6).setHealth(8);
+            }
+            case FEINT, ANKLE_BREAKER, FAKE_STEPS -> add(cast, player, EntityTypes.ZOMBIE, 1, 8);
+            case CRISS_CROSS -> add(cast, player, EntityTypes.ZOMBIE, 2, 9);
+            case FAKE_RETREAT -> {
+                add(cast, player, EntityTypes.ZOMBIE, 1, 4.5);
+                add(cast, player, EntityTypes.ZOMBIE, 2, 9);
+            }
+            case GIVE_UP -> add(cast, player, EntityTypes.ZOMBIE, 2, 9);
+            case FAKE_FUSE -> add(cast, player, EntityTypes.CREEPER, 1, 9);
+            case FAKE_SHOT -> add(cast, player, EntityTypes.SKELETON, 1, 10);
+            case OVERHEAD -> add(cast, player, EntityTypes.SPIDER, 1, 7);
+            case PEEKABOO -> {
+                add(cast, player, EntityTypes.ZOMBIE, 1, 8);
+                Team now = TeamManager.of(level).teamFor(player);
+                if (Peekaboo.hidingPlace(now, cast.get(0)) == null && Peekaboo.hidingPlace(now, cast.get(0)) == null) {
+                    cast.get(0).discard();
+                    return "Go somewhere with trees, walls or corners first.";
+                }
             }
             case DOOR_KNOCK -> {
                 if (level.canSeeSky(player.blockPosition().above())) {

@@ -169,7 +169,7 @@ public final class Habits {
         double luck = 1;
         if (knows(player, Style.BOW)) {
             luck *= switch (type) {
-                case BOMB_ESCORT, SPECIAL_DELIVERY, BODYGUARD -> 2;
+                case BOMB_ESCORT, SPECIAL_DELIVERY, BODYGUARD, PEEKABOO -> 2;
                 default -> 1;
             };
         }
@@ -177,13 +177,14 @@ public final class Habits {
             luck *= switch (type) {
                 case GUARD_BREAK -> 3;
                 case SPECIAL_DELIVERY -> 1.8;
+                case FAKE_SHOT, OVERHEAD, ANKLE_BREAKER -> 2;
                 case VOLLEY, BABY_TOSS, FIRING_LINE -> 0.5;
                 default -> 1;
             };
         }
         if (knows(player, Style.SWORD)) {
             luck *= switch (type) {
-                case PLAY_DEAD, HIGH_GROUND, WITCH_DOCTOR -> 2;
+                case PLAY_DEAD, HIGH_GROUND, WITCH_DOCTOR, FEINT, ANKLE_BREAKER -> 2;
                 default -> 1;
             };
         }

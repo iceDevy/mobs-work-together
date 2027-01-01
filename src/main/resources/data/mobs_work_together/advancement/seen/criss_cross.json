@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/tricks",
+  "display": {
+    "icon": {
+      "id": "minecraft:lead"
+    },
+    "title": {
+      "translate": "mwt.play.criss_cross",
+      "fallback": "Shell Game"
+    },
+    "description": {
+      "translate": "mwt.play.criss_cross.text",
+      "fallback": "Two of them keep swapping sides in front of you. Pick one and hit it."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

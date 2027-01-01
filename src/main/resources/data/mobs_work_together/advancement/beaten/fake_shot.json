@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/fake_shot",
+  "display": {
+    "icon": {
+      "id": "minecraft:arrow"
+    },
+    "title": {
+      "translate": "mwt.beaten.fake_shot",
+      "fallback": "Patience"
+    },
+    "description": {
+      "translate": "mwt.beaten.fake_shot.text",
+      "fallback": "Block the real arrow, or do not get hit by it"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

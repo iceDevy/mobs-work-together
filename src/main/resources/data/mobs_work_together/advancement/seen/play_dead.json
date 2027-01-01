@@ -1,5 +1,5 @@
 {
-  "parent": "mobs_work_together:group/undead",
+  "parent": "mobs_work_together:group/tricks",
   "display": {
     "icon": {
       "id": "minecraft:bone"
@@ -10,7 +10,7 @@
     },
     "description": {
       "translate": "mwt.play.play_dead.text",
-      "fallback": "It fell over but never went up in smoke. Hit it before you walk past."
+      "fallback": "It fell over but never went up in smoke. Hit the body before you turn your back."
     },
     "frame": "task",
     "show_toast": true,

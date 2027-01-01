@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/ankle_breaker",
+  "display": {
+    "icon": {
+      "id": "minecraft:leather_boots"
+    },
+    "title": {
+      "translate": "mwt.beaten.ankle_breaker",
+      "fallback": "Still Standing"
+    },
+    "description": {
+      "translate": "mwt.beaten.ankle_breaker.text",
+      "fallback": "Hit it before it bites you from behind"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

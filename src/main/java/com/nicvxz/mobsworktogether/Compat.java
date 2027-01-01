@@ -92,6 +92,13 @@ public final class Compat {
         //#endif
     }
 
+    public static void showAgain(ServerLevel level, Entity e) {
+        if (!e.isRemoved() && level.isPositionEntityTicking(e.blockPosition())) {
+            level.getChunkSource().removeEntity(e);
+            level.getChunkSource().addEntity(e);
+        }
+    }
+
     public static void sendMotion(Entity e) {
         //#if MC >= 260300
         e.needsSync = true;
