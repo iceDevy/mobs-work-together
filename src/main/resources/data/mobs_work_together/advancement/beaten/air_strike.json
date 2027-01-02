@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/air_strike",
+  "display": {
+    "icon": {
+      "id": "minecraft:ghast_tear"
+    },
+    "title": {
+      "translate": "mwt.beaten.air_strike",
+      "fallback": "Wrong Spot"
+    },
+    "description": {
+      "translate": "mwt.beaten.air_strike.text",
+      "fallback": "Get through an air strike unhurt, or take out the ghast"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

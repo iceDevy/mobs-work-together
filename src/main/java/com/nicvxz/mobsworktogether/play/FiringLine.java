@@ -11,7 +11,9 @@ import java.util.Comparator;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.illager.Pillager;
+import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.phys.Vec3;
 
@@ -45,8 +47,12 @@ public final class FiringLine extends Play {
         if (!team.isVisible()) {
             return null;
         }
-        List<Member> all = team.free(m -> m.mob instanceof Pillager p && p.getMainHandItem().getItem() instanceof CrossbowItem && Team.obeys(p)
+        List<Member> all = team.free(m -> (m.mob instanceof Pillager && Team.obeys(m.mob) || m.mob instanceof Piglin && m.mob.getTarget() == team.player) && m.mob.getMainHandItem().getItem() instanceof CrossbowItem
                 && m.distanceTo(team.player) > 5 && m.distanceTo(team.player) < 20 && m.sees(team.player));
+        if (!all.isEmpty()) {
+            Member first = all.get(0);
+            all.removeIf(m -> m.mob.getType() != first.mob.getType());
+        }
         return all.size() < 3 ? null : new FiringLine(team, new ArrayList<>(all.subList(0, Math.min(6, all.size()))));
     }
 
@@ -66,7 +72,7 @@ public final class FiringLine extends Play {
                 this.nowVisible();
                 for (Member m : this.line) {
                     m.stopWalking();
-                    ((Pillager) m.mob).setChargingCrossbow(true);
+                    ((CrossbowAttackMob) m.mob).setChargingCrossbow(true);
                     this.sound(m.mob, Compat.sound("item.crossbow.loading_middle"), 1, 1);
                 }
             }
@@ -78,7 +84,7 @@ public final class FiringLine extends Play {
         this.ready++;
         if (this.ready == 28) {
             for (Member m : this.line) {
-                ((Pillager) m.mob).setChargingCrossbow(false);
+                ((CrossbowAttackMob) m.mob).setChargingCrossbow(false);
                 Compat.load(m.mob.getMainHandItem());
                 this.sound(m.mob, Compat.sound("item.crossbow.loading_end"), 1, 1);
             }
@@ -89,7 +95,7 @@ public final class FiringLine extends Play {
                     m.mob.setTarget(player);
                 }
                 if (m.mob.getTarget() != null && m.sees(player) && !Formation.friendInTheWay(m.mob, m.mob.getEyePosition(), player, 0.1)) {
-                    ((Pillager) m.mob).performRangedAttack(player, 1);
+                    ((CrossbowAttackMob) m.mob).performRangedAttack(player, 1);
                 }
             }
         } else if (this.shot >= this.line.size() && ++this.after > 26) {
@@ -137,7 +143,7 @@ public final class FiringLine extends Play {
     @Override
     protected void cleanUp() {
         for (Member m : this.line) {
-            ((Pillager) m.mob).setChargingCrossbow(false);
+            ((CrossbowAttackMob) m.mob).setChargingCrossbow(false);
         }
     }
 }

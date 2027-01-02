@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/nether",
+  "display": {
+    "icon": {
+      "id": "minecraft:magma_cream"
+    },
+    "title": {
+      "translate": "mwt.play.magma_wave",
+      "fallback": "Hot Potato"
+    },
+    "description": {
+      "translate": "mwt.play.magma_wave.text",
+      "fallback": "Magma cubes jump at you one after another. Move each time one glows."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

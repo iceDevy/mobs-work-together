@@ -10,7 +10,7 @@
     },
     "description": {
       "translate": "mwt.play.firing_line.text",
-      "fallback": "Pillagers line up, load together and shoot one after another. Get behind something."
+      "fallback": "Pillagers or piglins line up, load together and shoot one after another. Get behind something."
     },
     "frame": "task",
     "show_toast": true,

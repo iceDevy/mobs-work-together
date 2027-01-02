@@ -215,7 +215,7 @@ public final class Team {
             if (m.play != null) {
                 continue;
             }
-            LivingEntity target = mob.getTarget();
+            LivingEntity target = Instinct.target(mob);
             if (target == this.player) {
                 continue;
             }

@@ -142,7 +142,7 @@ public final class TeamManager {
                 mob.removeTag(RIDING);
                 mob.stopRiding();
             }
-            if (member != null || mob.isNoAi() || mob.getTarget() != player) {
+            if (member != null || mob.isNoAi() || Instinct.target(mob) != player) {
                 continue;
             }
             Role role = Role.of(mob);

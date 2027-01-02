@@ -3,6 +3,7 @@ package com.nicvxz.mobsworktogether.play;
 import com.nicvxz.mobsworktogether.Compat;
 import com.nicvxz.mobsworktogether.Config;
 import com.nicvxz.mobsworktogether.team.Habits;
+import com.nicvxz.mobsworktogether.team.Instinct;
 import com.nicvxz.mobsworktogether.team.Member;
 import com.nicvxz.mobsworktogether.team.Role;
 import com.nicvxz.mobsworktogether.team.Team;
@@ -17,20 +18,26 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
+import net.minecraft.world.entity.monster.hoglin.Hoglin;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public final class Show {
     private static final String CAST = "mwt_show";
     private static final List<PlayType> ANYWHERE = List.of(PlayType.FLAG_SQUAD, PlayType.BABY_TOSS, PlayType.BOMB_ESCORT, PlayType.VOLLEY, PlayType.SPIDER_CAVALRY,
             PlayType.SPECIAL_DELIVERY, PlayType.WITCH_DOCTOR, PlayType.SLIME_MERGE, PlayType.DIVE_BOMB, PlayType.CROSSFIRE,
             PlayType.PLAY_DEAD, PlayType.FEINT, PlayType.ANKLE_BREAKER, PlayType.CRISS_CROSS, PlayType.FAKE_RETREAT, PlayType.GIVE_UP, PlayType.FAKE_FUSE, PlayType.FAKE_SHOT,
-            PlayType.FAKE_STEPS, PlayType.OVERHEAD, PlayType.RAM, PlayType.BODYGUARD, PlayType.FIRING_LINE, PlayType.DODGE);
+            PlayType.FAKE_STEPS, PlayType.OVERHEAD, PlayType.RAM, PlayType.BODYGUARD, PlayType.FIRING_LINE, PlayType.DODGE,
+            PlayType.HOG_CHARGE, PlayType.HOG_RIDER, PlayType.AIR_STRIKE, PlayType.MAGMA_WAVE, PlayType.SMOKE_SCREEN);
     private static PlayType last;
 
     private Show() {}
@@ -247,6 +254,24 @@ public final class Show {
                 Mob phantom = add(cast, player, EntityTypes.PHANTOM, 1, 14);
                 phantom.setPos(phantom.getX(), phantom.getY() + 12, phantom.getZ());
             }
+            case HOG_CHARGE -> add(cast, player, EntityTypes.HOGLIN, 1, 11);
+            case HOG_RIDER -> {
+                add(cast, player, EntityTypes.PIGLIN, 1, 11).setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
+                add(cast, player, EntityTypes.HOGLIN, 1, 14);
+            }
+            case AIR_STRIKE -> {
+                add(cast, player, EntityTypes.WITHER_SKELETON, 1, 12);
+                Mob ghast = add(cast, player, EntityTypes.GHAST, 1, 24);
+                ghast.setPos(ghast.getX(), ghast.getY() + 14, ghast.getZ());
+            }
+            case MAGMA_WAVE -> {
+                add(cast, player, EntityTypes.MAGMA_CUBE, 3, 8);
+                cast.forEach(m -> ((AbstractCubeMob) m).setSize(2, true));
+            }
+            case SMOKE_SCREEN -> {
+                add(cast, player, EntityTypes.BLAZE, 1, 13);
+                add(cast, player, EntityTypes.WITHER_SKELETON, 2, 9);
+            }
             case CROSSFIRE -> add(cast, player, EntityTypes.BLAZE, 3, 10);
             case ONE_BY_ONE -> add(cast, player, EntityTypes.CREEPER, 4, 13);
             case GET_AWAY -> add(cast, player, EntityTypes.COW, 1, 4);
@@ -348,7 +373,7 @@ public final class Show {
             if (m instanceof Enderman e) {
                 Compat.stayAngry(e, 600);
             }
-            m.setTarget(player);
+            Instinct.hunt(m, player);
             Role role = Role.of(m);
             Member member = role == null ? null : team.join(m, role, false);
             if (member != null && type == PlayType.SCATTER) {
@@ -374,7 +399,7 @@ public final class Show {
             team.holdPlays(20);
             for (Mob m : cast) {
                 if (m.isAlive() && m.getTarget() == null) {
-                    m.setTarget(team.player);
+                    Instinct.hunt(m, team.player);
                 }
             }
             team.pretendBlocked(type == PlayType.DEAD_LADDER || type == PlayType.AIRLIFT);
@@ -442,6 +467,13 @@ public final class Show {
         Compat.finishSpawn(level, mob, at);
         if (mob instanceof Zombie zombie) {
             zombie.setBaby(false);
+        }
+        if (mob instanceof AbstractPiglin piglin) {
+            piglin.setImmuneToZombification(true);
+            piglin.setBaby(false);
+        } else if (mob instanceof Hoglin hoglin) {
+            hoglin.setImmuneToZombification(true);
+            hoglin.setBaby(false);
         }
         mob.stopRiding();
         mob.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);

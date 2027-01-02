@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/nether",
+  "display": {
+    "icon": {
+      "id": "minecraft:campfire"
+    },
+    "title": {
+      "translate": "mwt.play.smoke_screen",
+      "fallback": "Smoke Break"
+    },
+    "description": {
+      "translate": "mwt.play.smoke_screen.text",
+      "fallback": "A blaze fills the air with smoke while the others walk around it. Watch your sides."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

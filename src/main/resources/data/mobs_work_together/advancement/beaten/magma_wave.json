@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/magma_wave",
+  "display": {
+    "icon": {
+      "id": "minecraft:magma_cream"
+    },
+    "title": {
+      "translate": "mwt.beaten.magma_wave",
+      "fallback": "Floor Is Lava"
+    },
+    "description": {
+      "translate": "mwt.beaten.magma_wave.text",
+      "fallback": "Get through it unhurt, or take one of them out"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

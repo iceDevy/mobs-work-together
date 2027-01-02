@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:seen/smoke_screen",
+  "display": {
+    "icon": {
+      "id": "minecraft:campfire"
+    },
+    "title": {
+      "translate": "mwt.beaten.smoke_screen",
+      "fallback": "Clear View"
+    },
+    "description": {
+      "translate": "mwt.beaten.smoke_screen.text",
+      "fallback": "Take one of them out in the smoke, or get through it unhurt"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

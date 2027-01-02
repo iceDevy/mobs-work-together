@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.0
+
+- Hoglins back up, paw the ground and charge. With lava behind you, they aim for it. Warped fungus still keeps them away.
+- Piglins with crossbows ride hoglins, and line up to shoot in turns.
+- A ghast fires at the spot where another mob sees you. A ring of fire marks it. Never next to a house.
+- Magma cubes jump one after another.
+- A blaze makes smoke while wither skeletons walk around you.
+- /mwt houses attack lets creepers open real walls too. Off by default.
+- 71 moves.
+
 ## 2.2.1
 
 - /mwt shows up in worlds without cheats, and the owner of the world can change every setting.

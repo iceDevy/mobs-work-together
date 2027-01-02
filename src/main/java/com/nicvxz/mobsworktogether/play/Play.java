@@ -2,6 +2,7 @@ package com.nicvxz.mobsworktogether.play;
 
 import com.nicvxz.mobsworktogether.Compat;
 import com.nicvxz.mobsworktogether.Config;
+import com.nicvxz.mobsworktogether.team.Instinct;
 import com.nicvxz.mobsworktogether.team.Member;
 import com.nicvxz.mobsworktogether.team.Playbook;
 import com.nicvxz.mobsworktogether.team.Team;
@@ -49,6 +50,11 @@ public abstract class Play {
                 if (this.over) {
                     return false;
                 }
+            }
+        }
+        for (Member m : this.cast) {
+            if (!m.ownWill) {
+                Instinct.pause(m.mob, 3);
             }
         }
         this.tick();
@@ -118,6 +124,7 @@ public abstract class Play {
 
     protected void letGo(Member m) {
         m.ownWill = true;
+        Instinct.resume(m.mob);
         if (m.mob.getTarget() == null && this.player() != null) {
             m.mob.setTarget(this.player());
         }
@@ -131,6 +138,7 @@ public abstract class Play {
         if (!m.ownWill) {
             m.mob.stopUsingItem();
             m.stopWalking();
+            Instinct.resume(m.mob);
         }
         m.ownWill = false;
     }

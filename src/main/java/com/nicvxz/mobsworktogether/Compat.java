@@ -34,6 +34,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
@@ -338,6 +339,14 @@ public final class Compat {
         return new SmallFireball(level, by, way.normalize());
         //#else
         //$$ return new SmallFireball(level, by, way.x, way.y, way.z);
+        //#endif
+    }
+
+    public static LargeFireball bigFireball(ServerLevel level, Mob by, Vec3 way, int power) {
+        //#if MC >= 12101
+        return new LargeFireball(level, by, way.normalize(), power);
+        //#else
+        //$$ return new LargeFireball(level, by, way.x, way.y, way.z, power);
         //#endif
     }
 

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.Silverfish;
@@ -90,7 +91,7 @@ public enum Role {
         if (mob instanceof Enderman) {
             return PORTER;
         }
-        if (mob instanceof Phantom || mob instanceof Blaze) {
+        if (mob instanceof Phantom || mob instanceof Blaze || mob instanceof Ghast) {
             return FLYER;
         }
         if (mob instanceof AbstractCubeMob || mob instanceof Silverfish || mob instanceof Endermite || mob instanceof Ravager || mob instanceof Evoker) {

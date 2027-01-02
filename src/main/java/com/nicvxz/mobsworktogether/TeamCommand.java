@@ -46,6 +46,7 @@ public final class TeamCommand {
         }
         root.then(intensity);
         root.then(Commands.literal("sounds").then(Commands.literal("on").executes(setting(c -> sounds(c, true)))).then(Commands.literal("off").executes(setting(c -> sounds(c, false)))));
+        root.then(Commands.literal("houses").then(Commands.literal("safe").executes(setting(c -> houses(c, true)))).then(Commands.literal("attack").executes(setting(c -> houses(c, false)))));
         root.then(Commands.literal("plays").executes(TeamCommand::plays));
         LiteralArgumentBuilder<CommandSourceStack> play = Commands.literal("play");
         LiteralArgumentBuilder<CommandSourceStack> show = Commands.literal("show").executes(TeamCommand::surprise);
@@ -94,6 +95,12 @@ public final class TeamCommand {
         Config.sounds = on;
         Config.save();
         return say(c, on ? "You can hear them coming again." : "No more warning sounds.");
+    }
+
+    private static int houses(CommandContext<CommandSourceStack> c, boolean safe) {
+        Config.spareHomes = safe;
+        Config.save();
+        return say(c, safe ? "Houses are safe. Creepers only open quick shelters of dirt, sand or leaves." : "No house is safe now. Creepers may come for your walls. /mwt houses safe stops it.");
     }
 
     private static int toggle(CommandContext<CommandSourceStack> c, PlayType t, boolean on) {

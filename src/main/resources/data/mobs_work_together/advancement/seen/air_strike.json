@@ -1,0 +1,24 @@
+{
+  "parent": "mobs_work_together:group/nether",
+  "display": {
+    "icon": {
+      "id": "minecraft:ghast_tear"
+    },
+    "title": {
+      "translate": "mwt.play.air_strike",
+      "fallback": "Air Strike"
+    },
+    "description": {
+      "translate": "mwt.play.air_strike.text",
+      "fallback": "Somebody points at you and a ghast shoots at that spot. Get out of the ring of fire."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
